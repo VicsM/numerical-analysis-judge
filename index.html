@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高等数值分析 · 判断题（阅读 / 自测）</title>
+<style>
+:root{
+  --bg:#f5f6f8;
+  --card:#ffffff;
+  --ink:#171a1f;
+  --ink-2:#3c4149;
+  --muted:#6b7280;
+  --line:#e3e6ea;
+  --line-2:#eef0f3;
+  --accent:#2f6fed;
+  --accent-soft:#eaf0ff;
+  --ok:#0d7a4f;
+  --ok-soft:#e6f6ee;
+  --bad:#c0392b;
+  --bad-soft:#fdeceb;
+  --warn:#a3660a;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px -12px rgba(16,24,40,.16);
+}
+html[data-theme="dark"]{
+  --bg:#111318;
+  --card:#191c22;
+  --ink:#e9ecf1;
+  --ink-2:#c3c9d2;
+  --muted:#8f97a3;
+  --line:#282d36;
+  --line-2:#22262d;
+  --accent:#6f9dff;
+  --accent-soft:#1d2740;
+  --ok:#4ed69b;
+  --ok-soft:#13291f;
+  --bad:#ff8272;
+  --bad-soft:#2e1a18;
+  --warn:#e0b357;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Source Han Serif SC","Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+/* 数学公式：Cambria 真斜体，变量斜、运算符正，字号比正文大一档 */
+.m, .math{
+  font-family:"Cambria","Sitka Text","Times New Roman",Georgia,serif;
+  font-style:italic;
+  font-size:1.12em;
+  line-height:1;
+  letter-spacing:.012em;
+}
+.m .op{font-style:normal}
+.m .rel{font-style:normal;margin:0 .16em}
+.m .fn{font-style:normal;margin:0 .05em 0 0}
+.m .big{font-size:1.32em;vertical-align:-.1em;line-height:1}
+.m .lims{
+  display:inline-flex;flex-direction:column;align-items:center;
+  vertical-align:middle;font-size:.62em;line-height:1.15;margin:0 .08em 0 .01em;
+}
+.m .lims.single{vertical-align:-.42em;font-size:.58em;margin:0}
+.m .funit{white-space:nowrap}
+.m .lims sub,.m .lims sup{font-size:1em;vertical-align:baseline;line-height:1.15}
+.m sub,.m sup{font-size:.6em;line-height:0}
+.m sub{vertical-align:-.22em}
+.m sup{vertical-align:.5em}
+sup,sub{font-size:.72em;line-height:0}
+b,strong{font-weight:600}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1180px;margin:0 auto;padding:12px 20px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand h1{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:17px;margin:0;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+}
+.brand .sub{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;color:var(--muted);white-space:nowrap;
+}
+.spacer{flex:1}
+
+.seg{
+  display:inline-flex;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:3px;gap:2px;box-shadow:var(--shadow);
+}
+.seg button{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13.5px;border:0;background:transparent;color:var(--muted);
+  padding:7px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;
+}
+.seg button:hover{color:var(--ink-2)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.seg.mini{box-shadow:none;padding:2px}
+.seg.mini button{padding:5px 13px;font-size:12.5px;border-radius:7px}
+
+/* 下拉菜单 */
+.popwrap{position:relative}
+.pop{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:60;
+  min-width:300px;max-height:min(72vh,520px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 12px 40px -12px rgba(16,24,40,.35);padding:6px;
+  animation:pop .16s ease;
+}
+html[data-theme="dark"] .pop{box-shadow:0 16px 44px -14px rgba(0,0,0,.8)}
+.pop .pop-h{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px;letter-spacing:.13em;color:var(--muted);padding:7px 10px 4px;
+}
+.pop button{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;width:100%;
+  text-align:left;border:0;background:transparent;color:var(--ink-2);cursor:pointer;
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;line-height:1.45;padding:7px 10px;border-radius:9px;
+}
+.pop button:hover{background:var(--accent-soft);color:var(--accent)}
+.pop button .c{color:var(--muted);font-size:11.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pop button:hover .c{color:var(--accent)}
+.pop .sep{height:1px;background:var(--line-2);margin:5px 4px}
+
+.iconbtn{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+  font-size:13px;padding:8px 12px;border-radius:10px;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+  white-space:nowrap;
+}
+.iconbtn:hover{border-color:var(--accent);color:var(--accent)}
+.iconbtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.iconbtn.ghost{background:transparent}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:26px 20px 90px}
+.read-grid{display:grid;grid-template-columns:212px minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){
+  .read-grid{grid-template-columns:1fr}
+  .nav{display:none}
+}
+
+/* ---------- sidebar ---------- */
+.nav{position:sticky;top:74px}
+.nav .hint{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;
+  margin:0 0 10px 6px;
+}
+.nav a{
+  display:flex;gap:8px;align-items:baseline;
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13.5px;color:var(--ink-2);text-decoration:none;
+  padding:7px 10px;border-radius:9px;border-left:2px solid transparent;
+  transition:.15s;
+}
+.nav a:hover{background:var(--card);color:var(--accent)}
+.nav a.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.nav a .n{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav a.active .n{color:var(--accent)}
+
+/* ---------- reading ---------- */
+.sec{margin:0 0 34px;scroll-margin-top:88px}
+.sec-h{
+  display:flex;align-items:center;gap:12px;margin:0 0 14px;
+}
+.sec-h h2{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16.5px;margin:0;font-weight:700;letter-spacing:.01em;
+}
+.sec-h .cnt{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px;color:var(--muted);border:1px solid var(--line);
+  padding:1px 8px;border-radius:20px;background:var(--card);
+}
+.sec-h .rule{flex:1;height:1px;background:var(--line)}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.q{
+  display:grid;grid-template-columns:38px minmax(0,1fr) auto;
+  gap:12px;padding:15px 18px;border-top:1px solid var(--line-2);
+  align-items:start;transition:background .15s;
+}
+.q:first-child{border-top:0}
+.q:hover{background:color-mix(in srgb,var(--accent-soft) 45%,var(--card))}
+.q .idx{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;
+  padding-top:5px;text-align:right;
+}
+.q .body{min-width:0}
+.q .txt{font-size:16px;line-height:1.85}
+.q .exp{
+  margin-top:9px;padding:9px 12px;border-left:2px solid var(--line);
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13.5px;line-height:1.72;color:var(--ink-2);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--line-2) 70%,transparent),transparent 70%);
+  border-radius:0 8px 8px 0;
+}
+.q .exp b{color:var(--ink)}
+.chip{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12.5px;font-weight:700;letter-spacing:.06em;
+  padding:3px 11px;border-radius:8px;white-space:nowrap;margin-top:3px;
+  cursor:pointer;user-select:none;transition:.15s;
+}
+.chip.t{color:var(--ok);background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+.chip.f{color:var(--bad);background:var(--bad-soft);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+.chip.hidden{color:var(--muted);background:transparent;border:1px dashed var(--line);font-weight:400}
+body.hideans .chip{color:var(--muted);background:transparent;border:1px dashed var(--line);font-weight:400}
+body.hideans .q .exp{display:none}
+body.hideans .q.revealed .chip.t{color:var(--ok);background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent)}
+body.hideans .q.revealed .chip.f{color:var(--bad);background:var(--bad-soft);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+body.hideans .q.revealed .exp{display:block}
+
+.nores{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--muted);font-size:14px;padding:40px;text-align:center;
+}
+.searchbar{position:relative;margin:0 0 22px}
+.searchbar input{
+  width:100%;padding:12px 16px 12px 40px;font-size:14.5px;
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);
+  outline:none;transition:.15s;box-shadow:var(--shadow);
+}
+.searchbar input:focus{border-color:var(--accent)}
+.searchbar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.45}
+
+/* ---------- test ---------- */
+.test-wrap{max-width:760px;margin:0 auto}
+.test-head{display:flex;align-items:center;gap:14px;margin:0 0 16px;flex-wrap:wrap}
+.test-head .stat{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;color:var(--muted);display:flex;gap:14px;align-items:center;
+}
+.test-head .stat b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:15px}
+.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 20px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s ease}
+.qcard{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:30px 32px 26px;
+}
+.qcard .meta{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;
+  align-items:center;margin:0 0 16px;letter-spacing:.03em;
+}
+.qcard .meta .sec-name{color:var(--accent)}
+.qcard .stem{font-size:19px;line-height:1.85;min-height:82px}
+.btnrow{display:flex;gap:14px;margin:26px 0 0}
+.jbtn{
+  flex:1;font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  padding:15px 10px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:16px;font-weight:600;
+  cursor:pointer;transition:.15s;position:relative;
+}
+.jbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.jbtn:disabled{cursor:default;opacity:.55}
+.jbtn .k{
+  position:absolute;right:12px;top:9px;font-size:10.5px;color:var(--muted);font-weight:400;
+}
+.jbtn.pick-t{border-color:var(--ok);color:var(--ok);background:var(--ok-soft);opacity:1}
+.jbtn.pick-f{border-color:var(--bad);color:var(--bad);background:var(--bad-soft);opacity:1}
+.jbtn.pick-t:hover:not(:disabled){color:var(--ok);border-color:var(--ok);transform:none}
+.jbtn.pick-f:hover:not(:disabled){color:var(--bad);border-color:var(--bad);transform:none}
+.jbtn:focus:not(:focus-visible),.seg button:focus:not(:focus-visible){outline:none}
+.jbtn.dim{opacity:.4}
+.fb{margin:22px 0 0;padding:16px 18px;border-radius:12px;font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.8;display:none}
+.fb.show{display:block;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fb.right{background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 26%,transparent)}
+.fb.wrong{background:var(--bad-soft);border:1px solid color-mix(in srgb,var(--bad) 26%,transparent)}
+.fb .verdict{font-weight:700;font-size:15px;letter-spacing:.04em;margin-bottom:6px}
+.fb.right .verdict{color:var(--ok)}
+.fb.wrong .verdict{color:var(--bad)}
+.fb .ansline{color:var(--ink-2);margin-bottom:6px}
+.fb .exp2{color:var(--muted);line-height:1.75}
+.navrow{display:flex;justify-content:space-between;align-items:center;margin:20px 0 0;gap:12px}
+.linkbtn{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:transparent;border:0;color:var(--muted);font-size:13.5px;cursor:pointer;padding:6px 2px;
+}
+.linkbtn:hover{color:var(--accent)}
+.primary{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--accent);color:#fff;border:0;padding:11px 26px;border-radius:11px;
+  font-size:14.5px;font-weight:600;cursor:pointer;transition:.15s;
+}
+.primary:hover{filter:brightness(1.08)}
+.primary[disabled]{opacity:.4;cursor:default}
+
+/* result */
+.result .score{
+  text-align:center;padding:8px 0 22px;border-bottom:1px solid var(--line-2);margin-bottom:22px;
+}
+.result .big{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:52px;font-weight:800;letter-spacing:-.02em;line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.result .big small{font-size:20px;font-weight:600;color:var(--muted)}
+.result .lbl{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--muted);font-size:13.5px;margin-top:4px;letter-spacing:.06em;
+}
+.result .stats{
+  display:flex;justify-content:center;gap:34px;margin:18px 0 0;
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;color:var(--muted);
+}
+.result .stats b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.wronglist h3{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;margin:26px 0 12px;letter-spacing:.05em;color:var(--muted);
+}
+.wq{padding:12px 0;border-top:1px solid var(--line-2);font-size:15px;line-height:1.8}
+.wq:first-of-type{border-top:0}
+.wq .tag{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:11.5px;color:var(--bad);background:var(--bad-soft);padding:1px 7px;border-radius:6px;
+  margin-right:8px;white-space:nowrap;
+}
+.wq .e{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;color:var(--muted);margin-top:6px;line-height:1.75;
+}
+.wq .am{display:inline-block;margin-right:10px;color:var(--ink-2);font-weight:600}
+.hidden{display:none!important}
+
+.intro{
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.75;
+}
+@media print{
+  .topbar,.nav,.searchbar,.iconbtn{display:none!important}
+  .wrap{padding:0}
+  body{background:#fff}
+  .card{box-shadow:none}
+  .read-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>高等数值分析 · 判断题</h1>
+      <span class="sub">9 章 · 86 题</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="seg" id="seg">
+      <button data-mode="read" class="on">阅读</button>
+      <button data-mode="test">自测</button>
+    </div>
+    <button class="iconbtn" id="ansToggle">隐藏答案</button>
+    <button class="iconbtn ghost" id="themeBtn" title="切换深浅色">深色</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ============ 阅读模式 ============ -->
+  <section id="readView">
+    <div class="read-grid">
+      <nav class="nav">
+        <p class="hint">章节</p>
+        <div id="navList"></div>
+      </nav>
+      <div>
+        <div class="searchbar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="搜索题干关键词，如：病态、龙格、高斯、QR ……">
+        </div>
+        <div id="readBody"></div>
+        <div class="nores hidden" id="nores">没有匹配的题目。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 自测模式 ============ -->
+  <section id="testView" class="hidden">
+    <div class="test-wrap" id="testWrap">
+      <div class="test-head">
+        <div class="stat">
+          <span>进度 <b id="progText">1 / 86</b></span>
+          <span>正确 <b id="okText">0</b></span>
+          <span>错误 <b id="badText">0</b></span>
+        </div>
+        <div class="spacer"></div>
+        <div class="seg mini" id="orderSeg">
+          <button data-ord="seq" class="on">顺序</button>
+          <button data-ord="rand">随机</button>
+        </div>
+        <div class="popwrap">
+          <button class="iconbtn ghost" id="jumpBtn">跳转章节 ▾</button>
+          <div class="pop hidden" id="jumpMenu"></div>
+        </div>
+        <button class="iconbtn ghost" id="resetBtn">重新开始</button>
+      </div>
+      <div class="bar"><i id="barFill" style="width:0%"></i></div>
+
+      <div class="qcard" id="qcard">
+        <div class="meta">
+          <span class="sec-name" id="qSec"></span>
+          <span id="qNum"></span>
+        </div>
+        <div class="stem" id="qStem"></div>
+
+        <div class="btnrow">
+          <button class="jbtn" data-v="1">正确<span class="k">按 1</span></button>
+          <button class="jbtn" data-v="0">错误<span class="k">按 2</span></button>
+        </div>
+        <div class="fb" id="fb"></div>
+        <div class="navrow">
+          <button class="linkbtn" id="prevBtn">← 上一题</button>
+          <button class="primary" id="nextBtn" disabled>下一题</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果页 -->
+    <div class="test-wrap hidden" id="resultView">
+      <div class="qcard result">
+        <div class="score">
+          <div class="big" id="rScore">0<small> / 86</small></div>
+          <div class="lbl" id="rRate">正确率 0%</div>
+          <div class="stats">
+            <div><b id="rOk">0</b>答对</div>
+            <div><b id="rBad">0</b>答错</div>
+            <div><b id="rTime">0′</b>用时</div>
+          </div>
+        </div>
+        <div class="btnrow" style="margin-top:0">
+          <button class="primary" id="againAll" style="flex:1">再做一遍</button>
+          <button class="iconbtn" id="againWrong" style="flex:1;padding:15px 10px;font-size:16px;font-weight:600">只练错题</button>
+        </div>
+        <div class="wronglist" id="wrongList"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ==========================================================
+   数据：9 章 · 86 题   a:true = 命题正确("对")  a:false = 命题错误("错")
+   ========================================================== */
+const SECS = [
+  "误差、病态性与算法稳定性",
+  "插值法",
+  "函数逼近与快速傅里叶变换",
+  "数值积分",
+  "线性方程组的直接解法",
+  "线性方程组的迭代解法",
+  "非线性方程（组）求根",
+  "常微分方程初值问题的数值解法",
+  "矩阵特征值计算"
+];
+
+const DATA = [
+/* ---------- 1. 误差、病态性与算法稳定性 ---------- */
+{s:0,q:"(1)",t:"解对数据的微小变化高度敏感是病态的。",a:true,
+ e:"这正是<b>病态</b>的定义：输入数据的微小扰动被放大，导致解的相对误差很大。病态程度用条件数 cond 衡量。"},
+{s:0,q:"(2)",t:"高精度运算可以改善问题的病态性。",a:false,
+ e:"病态性由<b>问题本身</b>决定，与算法、字长无关。提高精度只能减小舍入误差，无法改变误差放大因子 cond。"},
+{s:0,q:"(3)",t:"无论问题是否病态，只要算法稳定都能得到好的近似值。",a:false,
+ e:"算法稳定只保证计算过程中误差不恶性增长；若问题本身病态，初始数据的微小扰动仍会被放大，结果照样不可靠。"},
+{s:0,q:"(4)",t:"用一个稳定的算法计算良态问题一定会得到好的近似值。",a:true,
+ e:"<b>良态 + 稳定</b>是获得可靠结果的充分保障：扰动不被放大，舍入误差有界，因此结果可信。"},
+{s:0,q:"(5)",t:"用一个收敛的迭代法计算良态问题一定会得到好的近似值。",a:false,
+ e:"收敛只是 k → ∞ 时极限为精确解。实际只能迭代有限步，<b>截断误差</b>可能仍然很大；收敛性不等于有限步精度。"},
+{s:0,q:"(6)",t:"两个相近数相减必然会使有效数字损失。",a:true,
+ e:"相近数相减发生<b>抵消</b>，结果的相对误差被急剧放大，有效数字大量丢失。应改写公式避免相近数相减（如把 1−cos x 写成 2sin²(x/2)）。"},
+{s:0,q:"(7)",t:"计算机上将 1000 个数量级不同的数相加，不管次序如何结果都是一样的。",a:false,
+ e:"浮点加法<b>不满足结合律</b>：先加大数会「吃掉」小数（大数吃小数）。按绝对值由小到大相加可显著减小累积误差。"},
+
+/* ---------- 2. 插值法 ---------- */
+{s:1,q:"(1)",t:"对给定的数据作插值，插值函数个数可以有许多。",a:true,
+ e:"插值函数可取自多项式、三角、有理、分段多项式等不同函数类，同类中还有不同的构造方式，满足插值条件的函数远不止一个。"},
+{s:1,q:"(2)",t:"如果给定点集的多项式插值是唯一的，则其多项式表达式也是唯一的。",a:false,
+ e:"次数不超过 n 的插值多项式本身唯一，但<b>表达形式不唯一</b>：拉格朗日型、牛顿型、待定系数法得到的写法不同，却是同一个多项式。"},
+{s:1,q:"(3)",t:"<span class='m'>l<sub>i</sub>(x)</span>（<span class='m'>i = 0,1,…,n</span>）是关于节点 <span class='m'>x<sub>i</sub></span> 的拉格朗日插值基函数，则对任何次数不大于 <span class='m'>n</span> 的多项式 <span class='m'>P(x)</span> 都有 <span class='m'>Σ<sub>i=0</sub><sup>n</sup> l<sub>i</sub>(x)P(x<sub>i</sub>) = P(x)</span>。",a:true,
+ e:"次数 ≤ n 的多项式由 n+1 个节点值唯一确定，故插值算子对 <span class='m'>H<sub>n</sub></span> 是恒等算子，即插值余项为零。"},
+{s:1,q:"(4)",t:"当 <span class='m'>f(x)</span> 为连续函数，节点 <span class='m'>x<sub>i</sub></span> 为等距节点，构造拉格朗日插值多项式 <span class='m'>L<sub>n</sub>(x)</span>，则 <span class='m'>n</span> 越大 <span class='m'>L<sub>n</sub>(x)</span> 越接近 <span class='m'>f(x)</span>。",a:false,
+ e:"等距节点高次插值会出现<b>龙格现象</b>：Runge 函数 1/(1+25x²) 在 [−1,1] 上，n 增大时端点附近剧烈振荡，误差反而发散。"},
+{s:1,q:"(5)",t:"当 <span class='m'>f(x)</span> 满足一定的连续可微条件时，若构造三次样条插值函数 <span class='m'>S<sub>n</sub>(x)</span>，则 <span class='m'>n</span> 越大得到的三次样条 <span class='m'>S<sub>n</sub>(x)</span> 越接近 <span class='m'>f(x)</span>。",a:true,
+ e:"三次样条具有收敛性：<span class='m'>f ∈ C<sup>4</sup></span> 时误差为 <span class='m'>O(h<sup>4</sup>)</span>，节点加密（n 增大）必收敛，且不会出现龙格振荡。"},
+{s:1,q:"(6)",t:"高次拉格朗日插值是很常用的。",a:false,
+ e:"高次插值数值不稳定、易产生龙格现象，实际计算中改用<b>分段低次插值</b>（分段线性、三次样条）或切比雪夫节点。"},
+{s:1,q:"(7)",t:"函数 <span class='m'>f(x)</span> 的牛顿插值多项式 <span class='m'>P<sub>n</sub>(x)</span>，如果 <span class='m'>f(x)</span> 的各阶导数均存在，则当 <span class='m'>x<sub>i</sub> → x<sub>0</sub></span>（<span class='m'>i = 0,1,…,n</span>）时，<span class='m'>P<sub>n</sub>(x)</span> 就是 <span class='m'>f(x)</span> 在 <span class='m'>x<sub>0</sub></span> 点的泰勒多项式。",a:true,
+ e:"差商的极限等于导数：<span class='m'>f[x<sub>0</sub>,…,x<sub>k</sub>] → f<sup>(k)</sup>(x<sub>0</sub>)/k!</span>，牛顿公式在节点合并时退化为泰勒展开。"},
+
+/* ---------- 3. 函数逼近与 FFT ---------- */
+{s:2,q:"(1)",t:"任何 <span class='m'>f ∈ C[a,b]</span> 都能找到 <span class='m'>n</span> 次多项式 <span class='m'>P<sub>n</sub>(x) ∈ H<sub>n</sub></span>，使 <span class='m'>|f(x) − P<sub>n</sub>(x)| ≤ ε</span>（<span class='m'>ε</span> 为任给误差限）。",a:false,
+ e:"Weierstrass 定理只保证 <b>n 充分大</b>时可以任意逼近。对固定的 n，一般无法达到任意小的 ε（除非 f 本身次数 ≤ n）。"},
+{s:2,q:"(2)",t:"<span class='m'>P<sub>n</sub><sup>*</sup>(x) ∈ H<sub>n</sub></span> 是连续函数 <span class='m'>f(x)</span> 在 <span class='m'>[a,b]</span> 上的最佳一致逼近多项式，则 <span class='m'>lim<sub>n→∞</sub> P<sub>n</sub><sup>*</sup>(x) = f(x)</span> 对 <span class='m'>∀x ∈ [a,b]</span> 成立。",a:true,
+ e:"最佳一致逼近误差 <span class='m'>E<sub>n</sub>(f) = ‖f − P<sub>n</sub><sup>*</sup>‖<sub>∞</sub></span>，由 Weierstrass 定理 <span class='m'>E<sub>n</sub> → 0</span>，故一致收敛。"},
+{s:2,q:"(3)",t:"<span class='m'>f ∈ C[a,b]</span>，<span class='m'>P<sub>n</sub>(x) ∈ H<sub>n</sub></span> 是 <span class='m'>[a,b]</span> 上的最佳平方逼近多项式，则 <span class='m'>lim<sub>n→∞</sub> P<sub>n</sub>(x) = f(x)</span>。",a:true,
+ e:"成立的含义是<b>平方平均收敛</b>：<span class='m'>‖f − P<sub>n</sub>‖<sub>2</sub> → 0</span>。注意这只是 L² 收敛，<b>不保证逐点收敛</b>。"},
+{s:2,q:"(4)",t:"<span class='m'>P̃<sub>n</sub>(x) ∈ H<sub>n</sub></span> 是首项系数为 1 的勒让德多项式，<span class='m'>Q<sub>n</sub>(x) ∈ H<sub>n</sub></span> 是任一首项系数为 1 的多项式，则 <span class='m'>∫<sub>−1</sub><sup>1</sup> [P̃<sub>n</sub>(x)]² dx ≤ ∫<sub>−1</sub><sup>1</sup> Q<sub>n</sub>²(x) dx</span>。",a:true,
+ e:"这是勒让德多项式的<b>极小性</b>：在首一 n 次多项式中，P̃<sub>n</sub> 的 L² 范数最小。"},
+{s:2,q:"(5)",t:"<span class='m'>T̃<sub>n</sub>(x)</span> 是 <span class='m'>[−1,1]</span> 上首项系数为 1 的切比雪夫多项式，<span class='m'>Q<sub>n</sub>(x) ∈ H<sub>n</sub></span> 是任一首项系数为 1 的多项式，则 <span class='m'>max<sub>−1≤x≤1</sub>|T̃<sub>n</sub>(x)| ≤ max<sub>−1≤x≤1</sub>|Q<sub>n</sub>(x)|</span>。",a:true,
+ e:"切比雪夫多项式具有<b>最小偏差</b>性质：首一 n 次多项式中它的最大模最小，等于 <span class='m'>2<sup>1−n</sup></span>。这正是用切比雪夫节点做插值可抑制龙格现象的原因。"},
+{s:2,q:"(6)",t:"函数的有理逼近（如帕德逼近）总比多项式逼近好。",a:false,
+ e:"不一定。有理逼近在函数有极点、或幂级数收敛慢时优势明显，但代价更高、可能引入伪极点；「总比」太绝对。"},
+{s:2,q:"(7)",t:"当数据量很大时用最小二乘拟合法比用插值好。",a:true,
+ e:"数据量大且含观测误差时，插值会被噪声牵着走、出现过拟合与高次振荡；最小二乘能平滑噪声、抓住总体趋势。"},
+{s:2,q:"(8)",t:"三角最小平方逼近与三角插值都要计算 <span class='m'>N</span> 点 DFT，所以它们没任何区别。",a:false,
+ e:"两者模型不同：三角<b>插值</b>要求曲线严格通过节点值，可由 DFT 直接得到系数；三角<b>最小平方逼近</b>是求 L² 投影（解正规方程），系数与插值系数一般不等。"},
+{s:2,q:"(9)",t:"只有点数 <span class='m'>N = 2<sup>p</sup></span> 的 DFT 才能用 FFT 算法，所以 FFT 算法意义不大。",a:false,
+ e:"任意 N 都可用 FFT：混合基、素因子（Good–Thomas）、Bluestein（chirp-z）等算法均可。只是 N = 2<sup>p</sup> 时基 2 算法最简单高效；FFT 把 O(N²) 降到 O(N log N)，意义重大。"},
+{s:2,q:"(10)",t:"FFT 算法计算 DFT 和它的逆变换效率相同。",a:true,
+ e:"IDFT 可由共轭对称性 <span class='m'>x = (1/N)·conj(DFT(conj(X)))</span> 用同一段 FFT 程序实现，运算量同阶。"},
+
+/* ---------- 4. 数值积分 ---------- */
+{s:3,q:"(1)",t:"如果被积函数在区间 <span class='m'>[a,b]</span> 上连续，则它的黎曼（Riemann）积分一定存在。",a:true,
+ e:"连续函数必黎曼可积（可积的充分条件）。"},
+{s:3,q:"(2)",t:"数值求积公式计算总是稳定的。",a:false,
+ e:"稳定性取决于求积系数的符号与 <span class='m'>Σ|A<sub>k</sub>|</span>。高阶牛顿–柯特斯公式系数有正有负且 <span class='m'>Σ|A<sub>k</sub>|</span> 急剧增大，是<b>不稳定</b>的。"},
+{s:3,q:"(3)",t:"代数精确度是衡量算法稳定性的一个重要指标。",a:false,
+ e:"代数精确度衡量的是求积公式对多项式精确成立的最高次数，属于<b>精度</b>指标，与稳定性无关。"},
+{s:3,q:"(4)",t:"<span class='m'>n+1</span> 个点的插值型求积公式的代数精确度至少是 <span class='m'>n</span> 次，最多可达到 <span class='m'>2n+1</span> 次。",a:true,
+ e:"插值型公式对 n 次多项式精确（插值余项为零）；取高斯节点可把精度提到 2n+1 次，这也是 n+1 点插值型公式的精度上界。"},
+{s:3,q:"(5)",t:"高斯求积公式只能计算区间 <span class='m'>[−1,1]</span> 上的积分。",a:false,
+ e:"作变换 <span class='m'>x = (b−a)/2 · t + (a+b)/2</span> 即可把任意 <span class='m'>[a,b]</span> 上的积分化为 <span class='m'>[−1,1]</span>，也可直接构造一般区间、带权函数的高斯公式。"},
+{s:3,q:"(6)",t:"求积公式的阶与所依据的插值多项式的次数一样。",a:false,
+ e:"两者不等同。n+1 点的插值型公式代数精确度为 n（高斯型可到 2n+1），而由余项决定的<b>收敛阶</b>还偏高一次以上，公式的阶一般高于所用插值多项式的次数。"},
+{s:3,q:"(7)",t:"梯形公式与两点高斯公式精度一样。",a:false,
+ e:"梯形公式代数精确度为 1（对 x 精确、对 x² 不精确）；两点高斯–勒让德公式代数精确度为 3。差两阶。"},
+{s:3,q:"(8)",t:"高斯求积公式系数都是正数，故计算总是稳定的。",a:true,
+ e:"高斯型求积系数 <span class='m'>A<sub>k</sub> &gt; 0</span> 且 <span class='m'>ΣA<sub>k</sub> = b−a</span>，故 <span class='m'>Σ|A<sub>k</sub>|</span> 有界、误差不被放大，公式稳定。"},
+{s:3,q:"(9)",t:"由于龙贝格求积节点与牛顿–柯特斯求积节点相同，因此它们的精度相同。",a:false,
+ e:"龙贝格法虽同样取等分节点（梯形序列），但经 <b>Richardson 外推</b>把代数精确度提高到 2k+1 次，精度远高于同节点数的牛顿–柯特斯公式，且不受其高阶不稳定的困扰。"},
+{s:3,q:"(10)",t:"阶数不同的高斯求积公式没有公共节点。",a:true,
+ e:"n 阶与 m 阶高斯公式的节点分别是不同正交多项式 <span class='m'>ω<sub>n</sub></span>、<span class='m'>ω<sub>m</sub></span> 的零点，互不重合——<b>高斯节点不嵌套</b>，这也是它与 Clenshaw–Curtis 的重要差别。"},
+
+/* ---------- 5. 线性方程组的直接解法 ---------- */
+{s:4,q:"(1)",t:"只要矩阵 <span class='m'>A</span> 非奇异，则用顺序消去法或直接 LU 分解可求得线性方程组 <span class='m'>Ax = b</span> 的解。",a:false,
+ e:"顺序消去要求各步主元 <span class='m'>a<sub>kk</sub><sup>(k)</sup> ≠ 0</span>；A 非奇异不足以保证。反例：<span class='m'>A = [[0,1],[1,0]]</span> 非奇异，但第一步主元为零，必须<b>选主元</b>。LU 分解的存在还需顺序主子式全不为零。"},
+{s:4,q:"(2)",t:"对称正定的线性方程组总是良态的。",a:false,
+ e:"对称正定只保证可解、Cholesky 分解可行，与条件数无关。Hilbert 矩阵就是对称正定且<b>极端病态</b>的例子。"},
+{s:4,q:"(3)",t:"一个单位下三角矩阵的逆仍为单位下三角矩阵。",a:true,
+ e:"单位下三角阵对乘法封闭，其逆仍为单位下三角阵，对角元全为 1。"},
+{s:4,q:"(4)",t:"如果 <span class='m'>A</span> 非奇异，则 <span class='m'>Ax = b</span> 的解的个数是由右端向量 <span class='m'>b</span> 决定的。",a:false,
+ e:"A 非奇异 ⇒ 对任意 b 都有<b>唯一</b>解，解存在且唯一，个数恒为 1，与 b 的取值无关。解的个数由 A 的秩决定。"},
+{s:4,q:"(5)",t:"如果三对角矩阵的主对角元素上有零元素，则矩阵必奇异。",a:false,
+ e:"反例：<span class='m'>[[0,1,0],[1,2,1],[0,1,3]]</span> 三对角、主对角首元为 0，但行列式 = −3 ≠ 0，可逆。"},
+{s:4,q:"(6)",t:"范数为零的矩阵一定是零矩阵。",a:true,
+ e:"矩阵范数是正定的：<span class='m'>‖A‖ = 0 ⇔ A = 0</span>。"},
+{s:4,q:"(7)",t:"奇异矩阵的范数一定是零。",a:false,
+ e:"奇异只是行列式为零，范数照样可以很大（如 <span class='m'>[[1,1],[1,1]]</span>）。范数为零当且仅当矩阵是零矩阵。"},
+{s:4,q:"(8)",t:"如果矩阵对称，则 <span class='m'>‖A‖<sub>1</sub> = ‖A‖<sub>∞</sub></span>。",a:true,
+ e:"<span class='m'>‖A‖<sub>1</sub></span> 是最大列和，<span class='m'>‖A‖<sub>∞</sub></span> 是最大行和；对称时行和与列和一一对应相等。"},
+{s:4,q:"(9)",t:"如果线性方程组是良态的，则高斯消去法可以不选主元。",a:false,
+ e:"良态与主元是否为零是两件事。出现零主元算法会中断；主元虽非零但绝对值很小时（如 [[1e−8,1],[1,1]]）也会急剧放大误差，必须选主元。"},
+{s:4,q:"(10)",t:"在求解非奇异性线性方程组时，即使系数矩阵病态，用列主元消去法产生的误差也很小。",a:false,
+ e:"列主元只保证算法<b>稳定</b>（舍入误差不失控放大），但病态问题的误差放大由 cond(A) 决定，结果仍可能严重失真。"},
+{s:4,q:"(11)",t:"<span class='m'>‖A‖<sub>1</sub> = ‖A<sup>T</sup>‖<sub>∞</sub></span>。",a:true,
+ e:"A 的最大列和恰是 A<sup>T</sup> 的最大行和，按定义直接可得。"},
+{s:4,q:"(12)",t:"若 <span class='m'>A</span> 是 <span class='m'>n×n</span> 的非奇异矩阵，则 <span class='m'>cond(A) = cond(A<sup>−1</sup>)</span>。",a:true,
+ e:"<span class='m'>cond(A) = ‖A‖·‖A<sup>−1</sup>‖</span> 关于 A 与 A<sup>−1</sup> 对称，故两者相等（任何相容范数下）。"},
+
+/* ---------- 6. 线性方程组的迭代解法 ---------- */
+{s:5,q:"(1)",t:"雅可比迭代与高斯—塞德尔迭代同时收敛且后者比前者收敛快。",a:false,
+ e:"只在特定条件下（如 A 对称正定、或对角占优）才同时收敛且 G–S 不慢于 Jacobi。一般情况下可能一个收敛一个发散，速度也可能反过来。"},
+{s:5,q:"(2)",t:"高斯—塞德尔迭代是 SOR 迭代的特殊情形。",a:true,
+ e:"SOR 中取松弛因子 <span class='m'>ω = 1</span> 即得高斯—塞德尔迭代。"},
+{s:5,q:"(3)",t:"<span class='m'>A</span> 对称正定则 SOR 迭代一定收敛。",a:false,
+ e:"Ostrowski–Reich 定理：A 对称正定时，SOR 收敛 ⇔ <span class='m'>0 &lt; ω &lt; 2</span>。ω 超出范围会发散。"},
+{s:5,q:"(4)",t:"<span class='m'>A</span> 为严格对角占优或不可约对角占优，则解 <span class='m'>Ax = b</span> 的雅可比迭代与高斯—塞德尔迭代均收敛。",a:true,
+ e:"这是对角占优判别法，对两种迭代法都成立（不可约对角占优时还要求 Jacobi 收敛性由不可约性加强）。"},
+{s:5,q:"(5)",t:"<span class='m'>A</span> 对称正定则雅可比迭代与高斯—塞德尔迭代都收敛。",a:false,
+ e:"对称正定只保证<b>高斯—塞德尔收敛</b>，Jacobi 未必。反例：<span class='m'>A = [[1,2],[2,5]]</span> 对称正定，但 Jacobi 迭代矩阵特征值为 ±2，发散。"},
+{s:5,q:"(6)",t:"SOR 迭代法收敛，则松弛参数 <span class='m'>0 &lt; ω &lt; 2</span>。",a:true,
+ e:"Kahan 定理：SOR 收敛的必要条件是 0 &lt; ω &lt; 2。"},
+{s:5,q:"(7)",t:"泊松方程边值问题的模型问题（见例 10），其五点差分格式为 <span class='m'>Au = b</span>，则 <span class='m'>A</span> 每行非零元素不超过 5。",a:true,
+ e:"每个内点只与自身及上下左右四个邻点耦合，故每行非零元最多 5 个（边界附近更少）。"},
+{s:5,q:"(8)",t:"求对称正定方程组 <span class='m'>Ax = b</span> 的解等价于求二次函数 <span class='m'>φ(x) = ½(Ax,x) − (b,x)</span> 的最小点。",a:true,
+ e:"<span class='m'>∇φ = Ax − b</span>，驻点即解；A 正定使 φ 严格凸，驻点就是唯一全局最小点。这正是变分迭代法（最速下降、CG）的基础。"},
+{s:5,q:"(9)",t:"求 <span class='m'>Ax = b</span> 的最速下降法是收敛最快的方法。",a:false,
+ e:"最速下降法在病态问题上收敛极慢（收敛因子依赖条件数）；共轭梯度法、预处理 CG 等要快得多。"},
+{s:5,q:"(10)",t:"解 <span class='m'>Ax = b</span> 的共轭梯度法，若 <span class='m'>A ∈ R<sup>n×n</sup></span>，则最多计算 <span class='m'>n</span> 步则有 <span class='m'>r<sup>(n)</sup> = b − Ax<sup>(n)</sup> = 0</span>。",a:true,
+ e:"CG 在 Krylov 子空间 <span class='m'>K<sub>n</sub></span> 上构造，其维数不超过 n，故精确算术下 n 步内得到精确解（实际受舍入误差影响，常需重启或预处理）。"},
+
+/* ---------- 7. 非线性方程（组）求根 ---------- */
+{s:6,q:"(1)",t:"非线性方程（或方程组）的解通常不唯一。",a:true,
+ e:"非线性函数可能有多个零点（如 sin x、多项式多根），方程组还可能有无穷多解或离散多个解，需借初值定位。"},
+{s:6,q:"(2)",t:"牛顿法是不动点迭代的一个特例。",a:true,
+ e:"牛顿法即 <span class='m'>x<sub>k+1</sub> = x<sub>k</sub> − f(x<sub>k</sub>)/f′(x<sub>k</sub>) = φ(x<sub>k</sub>)</span>，其中 <span class='m'>φ′(x<sup>*</sup>) = 0</span>，故为不动点迭代且二阶收敛。"},
+{s:6,q:"(3)",t:"不动点迭代法总是线性收敛的。",a:false,
+ e:"收敛阶由 φ′(x*) 决定：φ′(x*) ≠ 0 时线性收敛；φ′(x*) = 0 时超线性（牛顿法即平方收敛）。故「总是线性」错。"},
+{s:6,q:"(4)",t:"任何迭代法的收敛阶都不可能高于牛顿法。",a:false,
+ e:"存在更高阶方法：Halley 法（三阶）、改进牛顿法、高阶有理迭代等，收敛阶可以超过 2。"},
+{s:6,q:"(5)",t:"牛顿法总比弦截法及抛物线法更节省计算时间。",a:false,
+ e:"牛顿法每步都要算导数 f′，代价可能很高；弦截法、抛物线法不用导数。按总计算量比较，牛顿法未必更省。"},
+{s:6,q:"(6)",t:"求多项式 <span class='m'>p(x)</span> 的零点问题一定是病态的问题。",a:false,
+ e:"取决于根的分布：重根、密集根簇高度病态（Wilkinson 多项式是典型），而单根且分离良好时是良态的（如正交多项式零点）。"},
+{s:6,q:"(7)",t:"二分法与牛顿法一样都可推广到多维方程组求解。",a:false,
+ e:"二分法依赖一维区间套和端点异号，无法直接推广到多维；多维要靠牛顿法、拟牛顿法、同伦延拓等。"},
+{s:6,q:"(8)",t:"牛顿法有可能不收敛。",a:true,
+ e:"初值远离解、f′ 接近零、函数非凸或迭代进入循环区时都可能发散或振荡。"},
+{s:6,q:"(9)",t:"不动点迭代法 <span class='m'>x<sub>k+1</sub> = φ(x<sub>k</sub>)</span>，其中 <span class='m'>x<sup>*</sup> = φ(x<sup>*</sup>)</span>，若 <span class='m'>|φ′(x<sup>*</sup>)| &lt; 1</span>，则对任意初值 <span class='m'>x<sub>0</sub></span> 迭代都收敛。",a:false,
+ e:"该条件只保证在 x* 邻域内<b>局部收敛</b>。初值必须落在吸引域内，否则可发散（如 φ(x) 在远处导数很大时）。"},
+{s:6,q:"(10)",t:"弦截法也是不动点迭代的特例。",a:true,
+ e:"弦截法用差商代替导数，迭代函数依赖前两步 <span class='m'>x<sub>k</sub>, x<sub>k−1</sub></span>，是不动点迭代的推广形式，其迭代函数极限仍是 <span class='m'>x − f(x)/f′(x)</span> 型。"},
+
+/* ---------- 8. ODE 数值解 ---------- */
+{s:7,q:"(1)",t:"一阶常微分方程右端函数 <span class='m'>f(x,y)</span> 连续就一定存在唯一解。",a:false,
+ e:"f 连续只保证解<b>存在</b>（Peano 定理）；唯一性还需 f 关于 y 满足 Lipschitz 条件。"},
+{s:7,q:"(2)",t:"数值求解常微分方程初值问题截断误差与舍入误差互不相关。",a:false,
+ e:"两者相互制约：步长 h 减小，截断误差下降但舍入误差累积上升，存在使总误差最小的<b>最优步长</b>。"},
+{s:7,q:"(3)",t:"一个数值方法局部截断误差的阶等于整体误差的阶（即方法的阶）。",a:false,
+ e:"标准定义下，p 阶方法的局部截断误差为 <span class='m'>O(h<sup>p+1</sup>)</span>，整体误差为 <span class='m'>O(h<sup>p</sup>)</span>，<b>局部比整体高一阶</b>，两者并不相等。"},
+{s:7,q:"(4)",t:"算法的阶越高计算结果就越精确。",a:false,
+ e:"高阶层方法在 h 不够小时误差可能反而更大；精度还取决于步长、稳定性和舍入误差。阶只在 h → 0 的渐近意义下有意义。"},
+{s:7,q:"(5)",t:"显式方法的优点是计算简单且稳定性好。",a:false,
+ e:"显式法计算简单，但<b>稳定性差</b>：稳定域有界，h 受严重限制（刚性问题上几乎不可用）。"},
+{s:7,q:"(6)",t:"隐式方法的优点是稳定性好且收敛阶高。",a:false,
+ e:"隐式法确实稳定性好（可 A-稳定），但阶由构造决定，隐式并不等于高阶——隐式欧拉法只有 1 阶。"},
+{s:7,q:"(7)",t:"单步法比多步法优越的原因是计算简单且可以自启动。",a:true,
+ e:"单步法只需前一点信息，可自启动、便于变步长；多步法需要历史值、要用单步法启动，换步长也麻烦。"},
+{s:7,q:"(8)",t:"改进欧拉法是二级二阶的龙格—库塔方法。",a:true,
+ e:"改进欧拉法（预测—校正 / Heun 法）即 <span class='m'>c<sub>2</sub>=1, a<sub>21</sub>=1, b<sub>1</sub>=b<sub>2</sub>=1/2</span> 的二阶二级 RK 方法。"},
+{s:7,q:"(9)",t:"满足根条件的多步法都是绝对稳定的。",a:false,
+ e:"根条件（零稳定）只保证 h → 0 时方法收敛，与绝对稳定无关。Dahlquist 第二障碍：A-稳定的线性多步法阶不超过 2。"},
+{s:7,q:"(10)",t:"解刚性方程组如果使用 A-稳定方法，则不管步长 <span class='m'>h</span> 取多大都可达到任意给定的精度。",a:false,
+ e:"A-稳定只保证数值解不发散（稳定），<b>精度</b>仍要求 h 足够小；此外 A-稳定不等于 L-稳定，快变分量可能衰减不足。"},
+
+/* ---------- 9. 矩阵特征值 ---------- */
+{s:8,q:"(1)",t:"对应于给定特征值的特征向量是唯一的。",a:false,
+ e:"若 x 是特征向量，则任意 <span class='m'>c ≠ 0</span> 的 cx 也是；重特征值还有多个线性无关特征向量，共同张成特征子空间。"},
+{s:8,q:"(2)",t:"实矩阵的特征值一定是实的。",a:false,
+ e:"非对称实矩阵可以有共轭复特征值，如旋转矩阵 <span class='m'>[[0,−1],[1,0]]</span> 的特征值为 ±i。"},
+{s:8,q:"(3)",t:"每个 <span class='m'>n</span> 阶矩阵都有 <span class='m'>n</span> 个线性无关的特征向量。",a:false,
+ e:"只有可对角化矩阵才具备。缺陷矩阵（如 Jordan 块 [[1,1],[0,1]]）只有 1 个线性无关特征向量，不足 n 个。"},
+{s:8,q:"(4)",t:"<span class='m'>n</span> 阶矩阵奇异的充分必要条件是 0 不是特征值。",a:false,
+ e:"说反了：<span class='m'>det A = ∏λ<sub>i</sub></span>，A 奇异的充要条件是 <b>0 是特征值</b>。"},
+{s:8,q:"(5)",t:"任意 <span class='m'>n</span> 阶矩阵一定与某个对角矩阵相似。",a:false,
+ e:"需有 n 个线性无关特征向量才可对角化。缺陷矩阵不可对角化，只能化为 Jordan 标准形。"},
+{s:8,q:"(6)",t:"两个 <span class='m'>n</span> 阶矩阵的特征值相同，则它们一定相似。",a:false,
+ e:"反例：<span class='m'>I</span> 与 <span class='m'>[[1,1],[0,1]]</span> 特征值都是 1,1，但不相似（秩不同、最小多项式不同）。"},
+{s:8,q:"(7)",t:"如果两个矩阵相似，则它们一定有相同的特征向量。",a:false,
+ e:"相似只保证特征值相同（及特征多项式、迹、行列式相同）。特征向量经 <span class='m'>P</span> 变换后一般不同：<span class='m'>PAP<sup>−1</sup></span> 的特征向量是 <span class='m'>Px</span>。"},
+{s:8,q:"(8)",t:"若矩阵 <span class='m'>A</span> 的所有特征值 <span class='m'>λ</span> 都是 0，则 <span class='m'>A</span> 是零矩阵。",a:false,
+ e:"反例：幂零矩阵 <span class='m'>[[0,1],[0,0]]</span> 特征值全为 0 但非零矩阵。"},
+{s:8,q:"(9)",t:"若 <span class='m'>n</span> 阶矩阵的特征值互异，则对 <span class='m'>A</span> 进行 QR 迭代一定收敛到对角矩阵。",a:false,
+ e:"基本 QR 迭代收敛还要求 <span class='m'>|λ<sub>1</sub>| &gt; |λ<sub>2</sub>| &gt; … &gt; |λ<sub>n</sub>|</span>。特征值等模或为复数时只收敛到块上三角（拟上三角）矩阵。"},
+{s:8,q:"(10)",t:"对称的上海森伯格矩阵一定是三对角矩阵。",a:true,
+ e:"上海森伯格形（次对角线以下全零）+ 对称 ⇒ 上对角线以上也为零，只剩三条对角线，即三对角矩阵。"}
+];
+/* ---------- 公式排版：变量保持斜体，数字/符号正体，关系符两侧留白 ---------- */
+const REL="∈∉≤≥≠≈≡→←↔⇒⇔=−+±×÷<>≪≫∼∝";
+const FN=["lim","max","min","sup","inf","exp","cond","det","arg","ln","log","sin","cos","tan","diag"];
+function typesetMath(root){
+  if(!root) return;
+  root.querySelectorAll(".m").forEach(el=>{
+    if(el.dataset.ts) return;
+    el.dataset.ts="1";
+    /* 上下限并排的 sub+sup 合成为上下叠放（必须紧邻，且中间无文字） */
+    el.querySelectorAll("sub").forEach(sub=>{
+      const sup=sub.nextSibling;
+      if(!sup||sup.nodeType!==1||sup.tagName!=="SUP") return;
+      const box=document.createElement("span");
+      box.className="lims";
+      sub.parentNode.insertBefore(box,sub);
+      box.appendChild(sup);   /* 上限在上 */
+      box.appendChild(sub);   /* 下限在下 */
+    });
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null);
+    const nodes=[];
+    let n;
+    while((n=walker.nextNode())) nodes.push(n);
+    nodes.forEach(node=>{
+      const text=node.nodeValue;
+      if(!text || !text.trim()) return;
+      const frag=document.createDocumentFragment();
+      const re=/[A-Za-z\u03b1-\u03c9\u03d1\u03d5\u03f5\u03f0]+/g;
+      let i=0,m;
+      while((m=re.exec(text))){
+        if(m.index>i) pushOps(frag,text.slice(i,m.index));
+        if(FN.includes(m[0])){
+          const f=document.createElement("span");
+          f.className="fn"; f.textContent=m[0];
+          frag.appendChild(f);
+        }else{
+          frag.appendChild(document.createTextNode(m[0])); /* 变量沿用 .m 的斜体 */
+        }
+        i=m.index+m[0].length;
+      }
+      if(i<text.length) pushOps(frag,text.slice(i));
+      node.parentNode.replaceChild(frag,node);
+    });
+    /* lim / max / min 的下标改成放在正下方 */
+    el.querySelectorAll("span.fn").forEach(f=>{
+      const nx=f.nextSibling;
+      if(!nx||nx.nodeType!==1||nx.tagName!=="SUB") return;
+      const box=document.createElement("span");
+      box.className="lims single";
+      f.parentNode.insertBefore(box,nx);
+      box.appendChild(nx);
+    });
+    /* 把算符/函数名与其上下限锁成一个不可断行的整体 */
+    el.querySelectorAll(".lims").forEach(box=>{
+      const prev=box.previousSibling;
+      if(!prev||prev.nodeType!==1) return;
+      if(!prev.classList.contains("big")&&!prev.classList.contains("fn")) return;
+      const u=document.createElement("span");
+      u.className="funit";
+      prev.parentNode.insertBefore(u,prev);
+      u.appendChild(prev);
+      u.appendChild(box);
+    });
+  });
+  function pushOps(frag,s){
+    for(const ch of s){
+      const sp=document.createElement("span");
+      let cls = REL.includes(ch) ? "op rel" : "op";
+      if("∫∮∑∏".includes(ch)) cls += " big";
+      sp.className=cls;
+      sp.textContent=ch;
+      frag.appendChild(sp);
+    }
+  }
+}
+
+/* ---------- 构建阅读视图 ---------- */
+const readBody=document.getElementById("readBody");
+const navList=document.getElementById("navList");
+
+function esc(s){return s;}
+
+function buildRead(){
+  let html="",nav="";
+  SECS.forEach((name,si)=>{
+    const qs=DATA.filter(d=>d.s===si);
+    nav+=`<a href="#sec${si}" data-sec="${si}"><span class="n">${String(si+1).padStart(2,"0")}</span><span>${name}</span></a>`;
+    html+=`<section class="sec" id="sec${si}" data-sec="${si}">
+      <div class="sec-h"><h2>${si+1}. ${name}</h2><span class="cnt">${qs.length} 题</span><span class="rule"></span></div>
+      <div class="card">`;
+    qs.forEach(d=>{
+      const g=DATA.indexOf(d)+1;
+      html+=`<div class="q" data-g="${g}">
+        <div class="idx">${d.q}</div>
+        <div class="body"><div class="txt">${d.t}</div><div class="exp">${d.e}</div></div>
+        <div class="chip ${d.a?"t":"f"}" data-g="${g}" title="点击查看/隐藏">${d.a?"对":"错"}</div>
+      </div>`;
+    });
+    html+=`</div></section>`;
+  });
+  readBody.innerHTML=html;
+  navList.innerHTML=nav;
+  typesetMath(readBody);
+}
+buildRead();
+
+/* 答案显示/隐藏 */
+let hideAns=false;
+const ansToggle=document.getElementById("ansToggle");
+function applyAns(){
+  document.body.classList.toggle("hideans",hideAns);
+  ansToggle.textContent=hideAns?"显示答案":"隐藏答案";
+  ansToggle.classList.toggle("on",hideAns);
+  document.querySelectorAll(".chip.hidden").forEach(c=>c.classList.remove("hidden"));
+  document.querySelectorAll(".chip").forEach(c=>{
+    const g=+c.dataset.g,d=DATA[g-1];
+    c.textContent=hideAns?"?":(d.a?"对":"错");
+    if(hideAns) c.classList.add("hidden");
+  });
+  document.querySelectorAll(".q.revealed").forEach(q=>q.classList.remove("revealed"));
+}
+ansToggle.addEventListener("click",()=>{hideAns=!hideAns;applyAns();});
+
+/* 单题点击揭晓 */
+readBody.addEventListener("click",e=>{
+  const chip=e.target.closest(".chip");
+  if(!chip||!hideAns) return;
+  const q=chip.closest(".q");
+  q.classList.add("revealed");
+  const d=DATA[+q.dataset.g-1];
+  chip.textContent=d.a?"对":"错";
+  chip.classList.remove("hidden");
+});
+
+/* 搜索 */
+const searchInput=document.getElementById("search");
+searchInput.addEventListener("input",()=>{
+  const kw=searchInput.value.trim().toLowerCase();
+  let any=false;
+  document.querySelectorAll(".sec").forEach(sec=>{
+    let vis=0;
+    sec.querySelectorAll(".q").forEach(q=>{
+      const hit=!kw||q.textContent.toLowerCase().includes(kw);
+      q.style.display=hit?"":"none";
+      if(hit) vis++;
+    });
+    sec.style.display=vis?"":"none";
+    if(vis) any=true;
+  });
+  document.getElementById("nores").classList.toggle("hidden",any);
+});
+
+/* 侧栏高亮 */
+const secEls=[...document.querySelectorAll(".sec")];
+const navAs=[...document.querySelectorAll(".nav a")];
+window.addEventListener("scroll",()=>{
+  let cur=0;
+  secEls.forEach((s,i)=>{ if(s.getBoundingClientRect().top<160) cur=i; });
+  navAs.forEach(a=>a.classList.toggle("active",+a.dataset.sec===cur));
+},{passive:true});
+
+/* ---------- 模式切换 ---------- */
+const segBtns=[...document.querySelectorAll("#seg button")];
+const readView=document.getElementById("readView");
+const testView=document.getElementById("testView");
+let mode="read";
+function setMode(m){
+  mode=m;
+  segBtns.forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
+  readView.classList.toggle("hidden",m!=="read");
+  testView.classList.toggle("hidden",m!=="test");
+  ansToggle.style.visibility=m==="read"?"visible":"hidden";
+  if(m==="test") startTest(ordMode==="rand"?shuffled(allOrder()):allOrder());
+  window.scrollTo({top:0,behavior:"instant"});
+}
+segBtns.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+
+/* ==========================================================
+   自测模式
+   ========================================================== */
+let order=[],pos=0,answers=[],startedAt=0,finished=false;
+const qSec=document.getElementById("qSec"),qNum=document.getElementById("qNum"),qStem=document.getElementById("qStem");
+const fb=document.getElementById("fb"),nextBtn=document.getElementById("nextBtn"),prevBtn=document.getElementById("prevBtn");
+const jbtns=[...document.querySelectorAll(".jbtn")];
+const testWrap=document.getElementById("testWrap"),resultView=document.getElementById("resultView");
+
+function allOrder(){ return DATA.map((_,i)=>i); }
+let ordMode="seq";   /* seq = 按章节顺序，rand = 随机打乱 */
+function shuffled(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function startTest(ord){
+  order=ord.slice();
+  pos=0; answers=new Array(order.length).fill(null);
+  startedAt=Date.now(); finished=false;
+  testWrap.classList.remove("hidden");
+  resultView.classList.add("hidden");
+  render();
+}
+
+function render(){
+  const d=DATA[order[pos]];
+  qSec.textContent=`${d.s+1}. ${SECS[d.s]}`;
+  qNum.textContent=`第 ${pos+1} / ${order.length} 题 · 原题号 ${d.q}`;
+  qStem.innerHTML=d.t;
+  typesetMath(qStem);
+  fb.className="fb"; fb.innerHTML="";
+  jbtns.forEach(b=>{b.disabled=false;b.className="jbtn";});
+  nextBtn.disabled=true;
+  nextBtn.textContent = pos===order.length-1 ? "查看成绩" : "下一题";
+  prevBtn.disabled = pos===0;
+  prevBtn.style.opacity = pos===0?".35":"1";
+
+  const ans=answers[pos];
+  if(ans!==null) showFeedback(ans,true);
+
+  // 进度
+  const done=answers.filter(x=>x!==null).length;
+  document.getElementById("progText").textContent=`${pos+1} / ${order.length}`;
+  document.getElementById("okText").textContent=answers.filter((x,i)=>x!==null&&x===DATA[order[i]].a).length;
+  document.getElementById("badText").textContent=answers.filter((x,i)=>x!==null&&x!==DATA[order[i]].a).length;
+  document.getElementById("barFill").style.width=(done/order.length*100)+"%";
+}
+
+function showFeedback(pick,restore){
+  const d=DATA[order[pos]];
+  const right=pick===d.a;
+  jbtns.forEach(b=>{
+    b.disabled=true;
+    const v=b.dataset.v==="1";
+    if(v===pick) b.classList.add(pick?"pick-t":"pick-f");
+    else b.classList.add("dim");
+  });
+  fb.className="fb show "+(right?"right":"wrong");
+  fb.innerHTML=`<div class="verdict">${right?"✓ 判断正确":"✗ 判断错误"}</div>
+    <div class="ansline">本题命题<b>${d.a?"正确（对）":"错误（错）"}</b>　你选了「${pick?"正确":"错误"}」</div>
+    <div class="exp2">${d.e}</div>`;
+  typesetMath(fb);
+  nextBtn.disabled=false;
+  if(!restore) nextBtn.focus({preventScroll:true});
+}
+
+function choose(v){
+  if(answers[pos]!==null) return;
+  answers[pos]=v;
+  showFeedback(v,false);
+  document.getElementById("okText").textContent=answers.filter((x,i)=>x!==null&&x===DATA[order[i]].a).length;
+  document.getElementById("badText").textContent=answers.filter((x,i)=>x!==null&&x!==DATA[order[i]].a).length;
+  document.getElementById("barFill").style.width=(answers.filter(x=>x!==null).length/order.length*100)+"%";
+}
+
+jbtns.forEach(b=>b.addEventListener("click",()=>choose(b.dataset.v==="1")));
+nextBtn.addEventListener("click",()=>{
+  if(answers[pos]===null) return;
+  if(pos===order.length-1) return finish();
+  pos++; render();
+});
+prevBtn.addEventListener("click",()=>{ if(pos>0){pos--;render();} });
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(mode!=="test"||!resultView.classList.contains("hidden")) return;
+  if(e.key==="1"||e.key.toLowerCase()==="t"){ e.preventDefault(); choose(true); }
+  else if(e.key==="2"||e.key.toLowerCase()==="f"){ e.preventDefault(); choose(false); }
+  else if(e.key==="Enter"||e.key==="ArrowRight"){ if(!nextBtn.disabled){e.preventDefault();nextBtn.click();} }
+  else if(e.key==="ArrowLeft"){ e.preventDefault(); prevBtn.click(); }
+});
+
+function finish(){
+  finished=true;
+  const ok=answers.filter((x,i)=>x!==null&&x===DATA[order[i]].a).length;
+  const bad=answers.filter((x,i)=>x!==null&&x!==DATA[order[i]].a).length;
+  const total=order.length;
+  const secs=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+  const mm=Math.floor(secs/60), ss=secs%60;
+  document.getElementById("rScore").innerHTML=`${ok}<small> / ${total}</small>`;
+  document.getElementById("rRate").textContent=`正确率 ${(ok/total*100).toFixed(1)}%`;
+  document.getElementById("rOk").textContent=ok;
+  document.getElementById("rBad").textContent=bad;
+  document.getElementById("rTime").textContent=mm>0?`${mm}′${ss}″`:`${ss}″`;
+
+  let wl="";
+  answers.forEach((x,i)=>{
+    if(x===null||x===DATA[order[i]].a) return;
+    const d=DATA[order[i]];
+    wl+=`<div class="wq"><span class="tag">${d.s+1}-${d.q.replace(/[()]/g,"")}</span>${d.t}
+      <div class="e"><span class="am">正确答案：${d.a?"对":"错"}</span>${d.e}</div></div>`;
+  });
+  document.getElementById("wrongList").innerHTML = wl
+    ? `<h3>错题回顾 · ${bad} 题</h3>`+wl
+    : `<h3>全部答对，没有错题。</h3>`;
+  typesetMath(document.getElementById("wrongList"));
+
+  testWrap.classList.add("hidden");
+  resultView.classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.getElementById("againAll").addEventListener("click",()=>startTest(ordMode==="rand"?shuffled(allOrder()):allOrder()));
+document.getElementById("againWrong").addEventListener("click",()=>{
+  const wrong=answers.map((x,i)=>x!==null&&x!==DATA[order[i]].a?order[i]:-1).filter(i=>i>=0);
+  if(!wrong.length){ alert("没有错题，换一组吧。"); return; }
+  startTest(ordMode==="rand"?shuffled(wrong):wrong);
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("清空本次作答，重新开始？")) startTest(ordMode==="rand"?shuffled(allOrder()):allOrder());
+});
+
+/* ---------- 顺序 / 随机 ---------- */
+const orderSegBtns=[...document.querySelectorAll("#orderSeg button")];
+const orderSeg=document.getElementById("orderSeg");
+orderSegBtns.forEach(b=>b.addEventListener("click",()=>{
+  const m=b.dataset.ord;
+  if(m===ordMode) return;
+  if(answers.filter(x=>x!==null).length && !confirm("切换出题顺序会重新开始，已作答的记录会清空。继续？")) return;
+  ordMode=m;
+  orderSegBtns.forEach(x=>x.classList.toggle("on",x.dataset.ord===m));
+  resultView.classList.add("hidden");
+  testWrap.classList.remove("hidden");
+  startTest(m==="rand"?shuffled(allOrder()):allOrder());
+}));
+
+/* ---------- 跳转章节（下拉菜单，不再弹输入框） ---------- */
+const jumpBtn=document.getElementById("jumpBtn");
+const jumpMenu=document.getElementById("jumpMenu");
+
+function buildJumpMenu(){
+  let h=`<div class="pop-h">跳到某一章的第一题</div>`;
+  h+=`<button data-s="-1"><span>从头开始</span><span class="c">第 1 题</span></button>`;
+  h+=`<div class="sep"></div>`;
+  SECS.forEach((name,i)=>{
+    const n=DATA.filter(d=>d.s===i).length;
+    h+=`<button data-s="${i}"><span>${i+1}. ${name}</span><span class="c">${n} 题</span></button>`;
+  });
+  jumpMenu.innerHTML=h;
+  typesetMath(jumpMenu);
+}
+buildJumpMenu();
+
+jumpBtn.addEventListener("click",e=>{
+  e.stopPropagation();
+  const willOpen=jumpMenu.classList.contains("hidden");
+  jumpMenu.classList.toggle("hidden",!willOpen);
+  jumpBtn.classList.toggle("on",willOpen);
+});
+document.addEventListener("click",e=>{
+  if(jumpMenu.classList.contains("hidden")) return;
+  if(jumpMenu.contains(e.target)) return;
+  jumpMenu.classList.add("hidden");
+  jumpBtn.classList.remove("on");
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && !jumpMenu.classList.contains("hidden")){
+    jumpMenu.classList.add("hidden");
+    jumpBtn.classList.remove("on");
+  }
+});
+
+jumpMenu.addEventListener("click",e=>{
+  const btn=e.target.closest("button[data-s]");
+  if(!btn) return;
+  const si=parseInt(btn.dataset.s,10);
+  jumpMenu.classList.add("hidden");
+  jumpBtn.classList.remove("on");
+  resultView.classList.add("hidden");
+  testWrap.classList.remove("hidden");
+  if(si<0){ pos=0; render(); return; }
+  const idx=order.findIndex(i=>DATA[i].s===si);
+  if(idx>=0){ pos=idx; render(); }
+  else{ /* 当前队列里没有这一章（如只练错题）→ 单独开这一章 */
+    const pool=DATA.map((d,i)=>i).filter(i=>DATA[i].s===si);
+    startTest(ordMode==="rand"?shuffled(pool):pool);
+  }
+});
+
+/* 主题 */
+const themeBtn=document.getElementById("themeBtn");
+function setTheme(t){ document.documentElement.dataset.theme=t; localStorage.setItem("hna-theme",t); }
+setTheme(localStorage.getItem("hna-theme")|| (window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+themeBtn.addEventListener("click",()=>{
+  setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+});
+
+/* 初始化 */
+applyAns();
+if(location.hash==="#test") setMode("test");
+window.addEventListener("hashchange",()=>{
+  if(location.hash==="#test") setMode("test");
+  else setMode("read");
+});
+</script>
+</body>
+</html>
