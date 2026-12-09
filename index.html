@@ -1179,6 +1179,7 @@ tocList.addEventListener("click",e=>{
   if(b) onTocPick(+b.dataset.s);
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&tocOpen) closeToc(); });
+syncMtoc(currentSec());   // 首屏就把吸顶条换成当前章节名
 
 
 /* 主题 */
