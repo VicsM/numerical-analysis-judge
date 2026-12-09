@@ -155,6 +155,60 @@ html[data-theme="dark"] .pop{box-shadow:0 16px 44px -14px rgba(0,0,0,.8)}
   .nav{display:none}
 }
 
+/* ---------- 手机端章节目录 ---------- */
+.mtoc{display:none}
+@media (max-width:900px){
+  /* 手机上顶栏很长（标题换行 + 四个按钮），不吸顶，把空间让给阅读和章节目录 */
+  .topbar{position:static}
+  .mtoc{
+    display:block;position:sticky;top:6px;z-index:26;
+    margin:2px 0 12px;
+  }
+  .mtoc-btn{
+    width:100%;display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:9px 12px;box-shadow:var(--shadow);cursor:pointer;
+    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:13.5px;color:var(--ink);text-align:left;
+  }
+  .mtoc-btn .no{
+    font-variant-numeric:tabular-nums;font-size:12px;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:1px 6px;flex:0 0 auto;
+  }
+  .mtoc-btn .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mtoc-btn .cv{flex:0 0 auto;color:var(--muted);font-size:12px;transition:transform .18s}
+  .mtoc.open .mtoc-btn .cv{transform:rotate(180deg)}
+  .mtoc-sheet{
+    position:absolute;left:0;right:0;top:calc(100% + 8px);
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .mtoc-sheet[hidden]{display:none}
+  .mtoc-hd{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px;border-bottom:1px solid var(--line-2);
+    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:13px;color:var(--muted);
+  }
+  .mtoc-list{max-height:min(58vh,430px);overflow:auto;padding:6px}
+  .mtoc-item{
+    display:flex;gap:9px;align-items:baseline;width:100%;
+    background:transparent;border:0;border-radius:9px;padding:10px 10px;
+    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:14px;color:var(--ink-2);text-align:left;cursor:pointer;
+  }
+  .mtoc-item .no{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mtoc-item .cn{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .mtoc-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .mtoc-item.active .no,.mtoc-item.active .cn{color:var(--accent)}
+  .mtoc-mask{
+    position:fixed;inset:0;background:rgba(10,14,20,.28);z-index:25;
+    -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);
+  }
+  .mtoc-mask[hidden]{display:none}
+  .sec{scroll-margin-top:74px}
+}
+
 /* ---------- sidebar ---------- */
 .nav{position:sticky;top:74px}
 .nav .hint{
@@ -380,6 +434,18 @@ body.hideans .q.revealed .exp{display:block}
 <div class="wrap">
   <!-- ============ 阅读模式 ============ -->
   <section id="readView">
+    <div class="mtoc" id="mtoc">
+      <button class="mtoc-btn" id="mtocBtn" aria-expanded="false" aria-controls="mtocSheet">
+        <span class="no" id="mtocNo">01</span>
+        <span class="tt" id="mtocTitle">章节目录</span>
+        <span class="cv">▾</span>
+      </button>
+      <div class="mtoc-sheet" id="mtocSheet" hidden>
+        <div class="mtoc-hd"><span>章节目录</span><span>点击跳转</span></div>
+        <div class="mtoc-list" id="mtocList"></div>
+      </div>
+    </div>
+    <div class="mtoc-mask" id="mtocMask" hidden></div>
     <div class="read-grid">
       <nav class="nav">
         <p class="hint">章节</p>
@@ -745,6 +811,44 @@ function typesetMath(root){
 /* ---------- 构建阅读视图 ---------- */
 const readBody=document.getElementById("readBody");
 const navList=document.getElementById("navList");
+/* ---------- 手机端章节目录 ---------- */
+const mtoc=document.getElementById("mtoc"),mtocBtn=document.getElementById("mtocBtn");
+const mtocSheet=document.getElementById("mtocSheet"),mtocList=document.getElementById("mtocList");
+const mtocMask=document.getElementById("mtocMask"),mtocNo=document.getElementById("mtocNo"),mtocTitle=document.getElementById("mtocTitle");
+
+function buildMtoc(){
+  let html="";
+  SECS.forEach((name,si)=>{
+    const n=DATA.filter(d=>d.s===si).length;
+    html+=`<button class="mtoc-item" data-sec="${si}"><span class="no">${String(si+1).padStart(2,"0")}</span><span>${name}</span><span class="cn">${n} 题</span></button>`;
+  });
+  mtocList.innerHTML=html;
+}
+function openMtoc(v){
+  mtocSheet.hidden=!v; mtocMask.hidden=!v;
+  mtoc.classList.toggle("open",v);
+  mtocBtn.setAttribute("aria-expanded",v?"true":"false");
+  const act=mtocList.querySelector(".mtoc-item.active");
+  if(v&&act) act.scrollIntoView({block:"center"});
+}
+function jumpToSec(si){
+  openMtoc(false);
+  const el=document.getElementById("sec"+si);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function syncMtoc(cur){
+  mtocList.querySelectorAll(".mtoc-item").forEach(b=>b.classList.toggle("active",+b.dataset.sec===cur));
+  mtocNo.textContent=String(cur+1).padStart(2,"0");
+  mtocTitle.textContent=SECS[cur]||"章节目录";
+}
+buildMtoc();
+mtocBtn.addEventListener("click",()=>openMtoc(mtocSheet.hidden));
+mtocMask.addEventListener("click",()=>openMtoc(false));
+mtocList.addEventListener("click",e=>{
+  const b=e.target.closest(".mtoc-item");
+  if(b) jumpToSec(+b.dataset.sec);
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") openMtoc(false); });
 
 function esc(s){return s;}
 
@@ -825,7 +929,9 @@ window.addEventListener("scroll",()=>{
   let cur=0;
   secEls.forEach((s,i)=>{ if(s.getBoundingClientRect().top<160) cur=i; });
   navAs.forEach(a=>a.classList.toggle("active",+a.dataset.sec===cur));
+  syncMtoc(cur);
 },{passive:true});
+syncMtoc(0);
 
 /* ---------- 模式切换 ---------- */
 const segBtns=[...document.querySelectorAll("#seg button")];
