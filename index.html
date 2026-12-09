@@ -155,19 +155,56 @@ html[data-theme="dark"] .pop{box-shadow:0 16px 44px -14px rgba(0,0,0,.8)}
   .nav{display:none}
 }
 
-/* ---------- 手机端章节目录 ---------- */
+/* ---------- 统一「章节目录」 ---------- */
+.toc-mask{
+  position:fixed;inset:0;background:rgba(9,13,20,.34);z-index:60;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+.toc-mask[hidden]{display:none}
+.toc-sheet{
+  position:fixed;z-index:61;left:50%;top:10vh;transform:translateX(-50%);
+  width:min(92vw,392px);max-height:72vh;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 24px 60px -18px rgba(12,18,28,.45);
+}
+.toc-sheet[hidden]{display:none}
+.toc-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 16px;border-bottom:1px solid var(--line-2);
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+.toc-hd b{font-size:14px;color:var(--ink)}
+.toc-hd span{font-size:11.5px;color:var(--muted)}
+.toc-close{
+  width:28px;height:28px;border-radius:9px;border:1px solid var(--line);
+  background:transparent;color:var(--ink-2);font-size:14px;line-height:1;cursor:pointer;
+}
+.toc-list{overflow:auto;-webkit-overflow-scrolling:touch;padding:6px}
+.toc-item{
+  display:flex;align-items:baseline;gap:10px;width:100%;
+  background:transparent;border:0;border-radius:10px;padding:11px 12px;
+  font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14.5px;color:var(--ink-2);text-align:left;cursor:pointer;line-height:1.45;
+}
+.toc-item .no{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.toc-item .cn{margin-left:auto;font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.toc-item:hover{background:var(--accent-soft);color:var(--accent)}
+.toc-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.toc-item.active .no,.toc-item.active .cn{color:var(--accent)}
+.toc-item.top{border-bottom:1px solid var(--line-2);border-radius:0;margin:0 0 4px;padding-bottom:13px}
+.toc-item.top .cn{color:var(--muted)}
+
+/* 阅读模式：只有手机/平板有吸顶条 */
 .mtoc{display:none}
 @media (max-width:900px){
-  /* 手机上顶栏很长（标题换行 + 四个按钮），不吸顶，把空间让给阅读和章节目录 */
+  /* 手机上顶栏很长（标题换行 + 四个按钮），不吸顶，把空间让给正文和目录条 */
   .topbar{position:static}
-  .mtoc{
-    display:block;position:sticky;top:6px;z-index:26;
-    margin:2px 0 12px;
-  }
+  .mtoc{display:block;position:sticky;top:6px;z-index:26;margin:2px 0 12px}
   .mtoc-btn{
     width:100%;display:flex;align-items:center;gap:8px;
     background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:9px 12px;box-shadow:var(--shadow);cursor:pointer;
+    padding:10px 12px;box-shadow:var(--shadow);cursor:pointer;
     font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
     font-size:13.5px;color:var(--ink);text-align:left;
   }
@@ -176,40 +213,32 @@ html[data-theme="dark"] .pop{box-shadow:0 16px 44px -14px rgba(0,0,0,.8)}
     background:var(--accent-soft);border-radius:6px;padding:1px 6px;flex:0 0 auto;
   }
   .mtoc-btn .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mtoc-btn .cv{flex:0 0 auto;color:var(--muted);font-size:12px;transition:transform .18s}
-  .mtoc.open .mtoc-btn .cv{transform:rotate(180deg)}
-  .mtoc-sheet{
-    position:absolute;left:0;right:0;top:calc(100% + 8px);
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    box-shadow:var(--shadow);overflow:hidden;
-  }
-  .mtoc-sheet[hidden]{display:none}
-  .mtoc-hd{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:10px 14px;border-bottom:1px solid var(--line-2);
-    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-    font-size:13px;color:var(--muted);
-  }
-  .mtoc-list{max-height:min(58vh,430px);overflow:auto;padding:6px}
-  .mtoc-item{
-    display:flex;gap:9px;align-items:baseline;width:100%;
-    background:transparent;border:0;border-radius:9px;padding:10px 10px;
-    font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
-    font-size:14px;color:var(--ink-2);text-align:left;cursor:pointer;
-  }
-  .mtoc-item .no{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .mtoc-item .cn{margin-left:auto;font-size:11.5px;color:var(--muted)}
-  .mtoc-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-  .mtoc-item.active .no,.mtoc-item.active .cn{color:var(--accent)}
-  .mtoc-mask{
-    position:fixed;inset:0;background:rgba(10,14,20,.28);z-index:25;
-    -webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);
-  }
-  .mtoc-mask[hidden]{display:none}
+  .mtoc-btn .cv{flex:0 0 auto;color:var(--muted);font-size:12px}
   .sec{scroll-margin-top:74px}
+
+  /* 手机：目录改成底部抽屉，始终能看全 */
+  .toc-sheet{
+    left:0;right:0;top:auto;bottom:0;transform:none;width:auto;
+    max-height:min(78vh,620px);
+    border-radius:18px 18px 0 0;border-bottom:0;
+    padding-bottom:env(safe-area-inset-bottom);
+    box-shadow:0 -18px 48px -20px rgba(12,18,28,.5);
+  }
+  .toc-hd{padding:14px 16px 12px}
+  .toc-hd b{font-size:15px}
+  .toc-hd::before{
+    content:"";position:absolute;left:50%;top:6px;transform:translateX(-50%);
+    width:38px;height:4px;border-radius:2px;background:var(--line);
+  }
+  .toc-sheet{position:fixed}
+  .toc-hd{position:relative}
+  .toc-list{padding:4px 8px 10px}
+  .toc-item{padding:13px 12px;font-size:15px;min-height:48px}
+  .toc-close{width:32px;height:32px;font-size:15px}
 }
 
 /* ---------- sidebar ---------- */
+
 .nav{position:sticky;top:74px}
 .nav .hint{
   font-family:"Source Han Sans SC","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
@@ -435,17 +464,12 @@ body.hideans .q.revealed .exp{display:block}
   <!-- ============ 阅读模式 ============ -->
   <section id="readView">
     <div class="mtoc" id="mtoc">
-      <button class="mtoc-btn" id="mtocBtn" aria-expanded="false" aria-controls="mtocSheet">
+      <button class="mtoc-btn" id="mtocBtn" aria-expanded="false" aria-controls="tocSheet">
         <span class="no" id="mtocNo">01</span>
         <span class="tt" id="mtocTitle">章节目录</span>
         <span class="cv">▾</span>
       </button>
-      <div class="mtoc-sheet" id="mtocSheet" hidden>
-        <div class="mtoc-hd"><span>章节目录</span><span>点击跳转</span></div>
-        <div class="mtoc-list" id="mtocList"></div>
-      </div>
     </div>
-    <div class="mtoc-mask" id="mtocMask" hidden></div>
     <div class="read-grid">
       <nav class="nav">
         <p class="hint">章节</p>
@@ -476,10 +500,7 @@ body.hideans .q.revealed .exp{display:block}
           <button data-ord="seq" class="on">顺序</button>
           <button data-ord="rand">随机</button>
         </div>
-        <div class="popwrap">
-          <button class="iconbtn ghost" id="jumpBtn">跳转章节 ▾</button>
-          <div class="pop hidden" id="jumpMenu"></div>
-        </div>
+        <button class="iconbtn ghost" id="jumpBtn" aria-controls="tocSheet">章节目录 ▾</button>
         <button class="iconbtn ghost" id="resetBtn">重新开始</button>
       </div>
       <div class="bar"><i id="barFill" style="width:0%"></i></div>
@@ -524,6 +545,16 @@ body.hideans .q.revealed .exp{display:block}
     </div>
   </section>
 
+</div>
+
+<div class="toc-mask" id="tocMask" hidden></div>
+<div class="toc-sheet" id="tocSheet" hidden role="dialog" aria-modal="true" aria-label="章节目录">
+  <div class="toc-hd">
+    <b id="tocHdTitle">章节目录</b>
+    <span id="tocHdTip">点击跳转</span>
+    <button class="toc-close" id="tocClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="toc-list" id="tocList"></div>
 </div>
 
 <script>
@@ -811,44 +842,6 @@ function typesetMath(root){
 /* ---------- 构建阅读视图 ---------- */
 const readBody=document.getElementById("readBody");
 const navList=document.getElementById("navList");
-/* ---------- 手机端章节目录 ---------- */
-const mtoc=document.getElementById("mtoc"),mtocBtn=document.getElementById("mtocBtn");
-const mtocSheet=document.getElementById("mtocSheet"),mtocList=document.getElementById("mtocList");
-const mtocMask=document.getElementById("mtocMask"),mtocNo=document.getElementById("mtocNo"),mtocTitle=document.getElementById("mtocTitle");
-
-function buildMtoc(){
-  let html="";
-  SECS.forEach((name,si)=>{
-    const n=DATA.filter(d=>d.s===si).length;
-    html+=`<button class="mtoc-item" data-sec="${si}"><span class="no">${String(si+1).padStart(2,"0")}</span><span>${name}</span><span class="cn">${n} 题</span></button>`;
-  });
-  mtocList.innerHTML=html;
-}
-function openMtoc(v){
-  mtocSheet.hidden=!v; mtocMask.hidden=!v;
-  mtoc.classList.toggle("open",v);
-  mtocBtn.setAttribute("aria-expanded",v?"true":"false");
-  const act=mtocList.querySelector(".mtoc-item.active");
-  if(v&&act) act.scrollIntoView({block:"center"});
-}
-function jumpToSec(si){
-  openMtoc(false);
-  const el=document.getElementById("sec"+si);
-  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
-}
-function syncMtoc(cur){
-  mtocList.querySelectorAll(".mtoc-item").forEach(b=>b.classList.toggle("active",+b.dataset.sec===cur));
-  mtocNo.textContent=String(cur+1).padStart(2,"0");
-  mtocTitle.textContent=SECS[cur]||"章节目录";
-}
-buildMtoc();
-mtocBtn.addEventListener("click",()=>openMtoc(mtocSheet.hidden));
-mtocMask.addEventListener("click",()=>openMtoc(false));
-mtocList.addEventListener("click",e=>{
-  const b=e.target.closest(".mtoc-item");
-  if(b) jumpToSec(+b.dataset.sec);
-});
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") openMtoc(false); });
 
 function esc(s){return s;}
 
@@ -1099,56 +1092,94 @@ orderSegBtns.forEach(b=>b.addEventListener("click",()=>{
 
 /* ---------- 跳转章节（下拉菜单，不再弹输入框） ---------- */
 const jumpBtn=document.getElementById("jumpBtn");
-const jumpMenu=document.getElementById("jumpMenu");
 
-function buildJumpMenu(){
-  let h=`<div class="pop-h">跳到某一章的第一题</div>`;
-  h+=`<button data-s="-1"><span>从头开始</span><span class="c">第 1 题</span></button>`;
-  h+=`<div class="sep"></div>`;
+/* ==========================================================
+   统一「章节目录」浮层：阅读模式 = 吸顶条触发，自测模式 = 按钮触发
+   ========================================================== */
+const tocMask=document.getElementById("tocMask"),tocSheet=document.getElementById("tocSheet");
+const tocList=document.getElementById("tocList"),tocClose=document.getElementById("tocClose");
+const tocHdTitle=document.getElementById("tocHdTitle"),tocHdTip=document.getElementById("tocHdTip");
+const mtocBtn=document.getElementById("mtocBtn");
+const mtocNo=document.getElementById("mtocNo"),mtocTitle=document.getElementById("mtocTitle");
+let tocMode="read",tocOpen=false;
+
+function buildToc(){
+  let h="";
+  if(tocMode==="test"){
+    h+=`<button class="toc-item top" data-s="-1"><span class="no">↺</span><span>从头开始</span><span class="cn">第 1 题</span></button>`;
+  }
   SECS.forEach((name,i)=>{
     const n=DATA.filter(d=>d.s===i).length;
-    h+=`<button data-s="${i}"><span>${i+1}. ${name}</span><span class="c">${n} 题</span></button>`;
+    h+=`<button class="toc-item" data-s="${i}"><span class="no">${String(i+1).padStart(2,"0")}</span><span>${name}</span><span class="cn">${n} 题</span></button>`;
   });
-  jumpMenu.innerHTML=h;
-  typesetMath(jumpMenu);
+  tocList.innerHTML=h;
+  tocHdTitle.textContent=tocMode==="test"?"目录 · 跳到某章第一题":"章节目录";
+  tocHdTip.textContent=tocMode==="test"?"自测中":"点击跳转";
 }
-buildJumpMenu();
-
-jumpBtn.addEventListener("click",e=>{
-  e.stopPropagation();
-  const willOpen=jumpMenu.classList.contains("hidden");
-  jumpMenu.classList.toggle("hidden",!willOpen);
-  jumpBtn.classList.toggle("on",willOpen);
-});
-document.addEventListener("click",e=>{
-  if(jumpMenu.classList.contains("hidden")) return;
-  if(jumpMenu.contains(e.target)) return;
-  jumpMenu.classList.add("hidden");
-  jumpBtn.classList.remove("on");
-});
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape" && !jumpMenu.classList.contains("hidden")){
-    jumpMenu.classList.add("hidden");
-    jumpBtn.classList.remove("on");
-  }
-});
-
-jumpMenu.addEventListener("click",e=>{
-  const btn=e.target.closest("button[data-s]");
-  if(!btn) return;
-  const si=parseInt(btn.dataset.s,10);
-  jumpMenu.classList.add("hidden");
-  jumpBtn.classList.remove("on");
-  resultView.classList.add("hidden");
-  testWrap.classList.remove("hidden");
-  if(si<0){ pos=0; render(); return; }
+function markToc(cur){
+  tocList.querySelectorAll(".toc-item").forEach(b=>{
+    b.classList.toggle("active",+b.dataset.s===cur);
+  });
+}
+function openToc(mode){
+  tocMode=mode;
+  buildToc();
+  const cur=currentSec();
+  if(mode==="read"){ markToc(cur); }
+  else { markToc(-1); }
+  tocMask.hidden=false; tocSheet.hidden=false; tocOpen=true;
+  if(mtocBtn) mtocBtn.setAttribute("aria-expanded","true");
+  if(jumpBtn) jumpBtn.classList.add("on");
+  const act=tocList.querySelector(".toc-item.active");
+  if(act) act.scrollIntoView({block:"center"});
+}
+function closeToc(){
+  tocMask.hidden=true; tocSheet.hidden=true; tocOpen=false;
+  if(mtocBtn) mtocBtn.setAttribute("aria-expanded","false");
+  if(jumpBtn) jumpBtn.classList.remove("on");
+}
+function currentSec(){
+  let cur=0;
+  [...document.querySelectorAll(".sec")].forEach((s,i)=>{
+    if(s.getBoundingClientRect().top<160) cur=i;
+  });
+  return cur;
+}
+function syncMtoc(cur){
+  // 侧栏高亮那段在本模块之前就会先跑一次，此时下面的 const 还在 TDZ 里
+  try{
+    if(!mtocNo) return;
+    mtocNo.textContent=String(cur+1).padStart(2,"0");
+    mtocTitle.textContent=SECS[cur]||"章节目录";
+    markToc(cur);
+  }catch(e){}
+}
+function gotoChapter(si){
+  closeToc();
+  if(si<0){ pos=0; resultView.classList.add("hidden"); testWrap.classList.remove("hidden"); render(); return; }
   const idx=order.findIndex(i=>DATA[i].s===si);
-  if(idx>=0){ pos=idx; render(); }
-  else{ /* 当前队列里没有这一章（如只练错题）→ 单独开这一章 */
-    const pool=DATA.map((d,i)=>i).filter(i=>DATA[i].s===si);
-    startTest(ordMode==="rand"?shuffled(pool):pool);
-  }
+  resultView.classList.add("hidden"); testWrap.classList.remove("hidden");
+  if(idx>=0){ pos=idx; render(); return; }
+  const pool=DATA.map((d,i)=>i).filter(i=>DATA[i].s===si);
+  startTest(ordMode==="rand"?shuffled(pool):pool);
+}
+function onTocPick(si){
+  if(tocMode==="test"){ gotoChapter(si); return; }
+  closeToc();
+  const el=document.getElementById("sec"+si);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+if(mtocBtn) mtocBtn.addEventListener("click",()=>openToc("read"));
+jumpBtn.addEventListener("click",e=>{ e.stopPropagation(); tocOpen?closeToc():openToc("test"); });
+tocClose.addEventListener("click",closeToc);
+tocMask.addEventListener("click",closeToc);
+tocList.addEventListener("click",e=>{
+  const b=e.target.closest(".toc-item");
+  if(b) onTocPick(+b.dataset.s);
 });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&tocOpen) closeToc(); });
+
 
 /* 主题 */
 const themeBtn=document.getElementById("themeBtn");
