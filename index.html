@@ -965,6 +965,15 @@ function shuffled(arr){
 function startTest(ord){
   order=ord.slice();
   pos=0; answers=new Array(order.length).fill(null);
+  /* 把云端/本地同步来的记录填进答案表，避免重复作答、进度归零 */
+  try {
+    order.forEach((idx,i)=>{
+      const d=DATA[idx]; if(!d) return;
+      const v=JANS[jkeyOf(d)];
+      if(v==='ok') answers[i]=d.a;
+      else if(v==='bad') answers[i]=(d.a===0?1:0);
+    });
+  } catch(e) {}
   startedAt=Date.now(); finished=false;
   testWrap.classList.remove("hidden");
   resultView.classList.add("hidden");
@@ -1040,7 +1049,7 @@ function jPayload(){
   Object.keys(JANS).forEach(k=>{ detail[k] = JANS[k]==='ok' ? 'correct' : 'wrong'; });
   return { answered: v.length, correct: ok, index: 0, detail: detail };
 }
-function jPush(){ if(!window.ZZ) return; try{ ZZ.saveJudge(JANS); ZZ.setQuiz('judge', jPayload()); }catch(e){} }
+function jPush(){ if(!window.ZZ) return; try{ ZZ.saveJudge(JANS); }catch(e){} }  /* 正式通道 rec.judge（云函数已支持） */
 function jPull(rec){
   let d0=null;
   if(rec && rec.judge && rec.judge.d) d0=rec.judge.d;
@@ -1050,7 +1059,9 @@ function jPull(rec){
     d0=o;
   }
   if(!d0) return;
+  const fromFallback = !(rec && rec.judge && rec.judge.d && Object.keys(rec.judge.d).length);
   Object.assign(JANS, d0); jSaveLocal(); jPaintBadge();
+  if(fromFallback) jPush();   /* 把 quiz.judge 里的旧数据迁到 rec.judge */
 }
 
 function choose(v){
