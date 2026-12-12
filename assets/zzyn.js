@@ -65,6 +65,7 @@
     Object.keys(rec.quiz).forEach(k => (body.quiz[k] = rec.quiz[k]));
     body.vocab = rec.vocab;
     if (rec.judge) body.judge = rec.judge;
+    if (rec.gloss) body.gloss = rec.gloss;
     state.dirty = false;
     const r = await api({ action: 'pushRec', name: state.user, rec: body });
     if (r.status === 200) { state.online = true; }
@@ -91,6 +92,12 @@
     if (rv && (rv.ts || 0) >= (loc.vocab.ts || 0) && rv.d && Object.keys(rv.d).length) {
       loc.vocab = rv; changed = true;
     } else if (loc.vocab.ts > ((rv && rv.ts) || 0)) needPush = true;
+    const rg = remote.gloss;
+    if (rg && rg.d && Object.keys(rg.d).length) {
+      const lg = loc.gloss;
+      if (!lg || (rg.ts || 0) >= (lg.ts || 0)) { loc.gloss = rg; changed = true; }
+      else { loc.gloss = { d: Object.assign({}, rg.d, (lg && lg.d) || {}), ts: lg.ts }; changed = true; needPush = true; }
+    } else if (loc.gloss && loc.gloss.d && Object.keys(loc.gloss.d).length) { needPush = true; }
     const rj = remote.judge, lj = loc.judge;
     if (rj && rj.d && Object.keys(rj.d).length) {
       const merged = Object.assign({}, rj.d, (lj && lj.d) || {});   /* 同题以本地为准 */
@@ -280,6 +287,12 @@
     /** 写入判断题记录（d = { "章-题号": "ok"|"bad" }） */
     saveJudge(d) {
       state.rec.judge = { d: d, ts: now() };
+      state.rec.updatedAt = now();
+      if (state.user) { saveLocal(state.user, state.rec); schedulePush(); }
+    },
+    /** 写入名词抽卡记录（d = { 词条: 1|0 }） */
+    saveGloss(d) {
+      state.rec.gloss = { d: d, ts: now() };
       state.rec.updatedAt = now();
       if (state.user) { saveLocal(state.user, state.rec); schedulePush(); }
     },

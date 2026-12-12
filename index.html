@@ -1492,8 +1492,35 @@ setTimeout(jPaintBadge, 0);
   const defEl = box.querySelector('#gtDef'), doneEl = box.querySelector('#gtDone'), allEl = box.querySelector('#gtAll');
   let pool = [], cur = null, mem = {};
   try { mem = JSON.parse(localStorage.getItem(KEY)||'{}') || {}; } catch(e){ mem = {}; }
+  const TKEY = 'zh_gloss_ts_v1';
+  let memTs = 0; try { memTs = +(localStorage.getItem(TKEY)||0); } catch(e){}
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e){} };
+  function pushUp(){
+    memTs = Date.now();
+    try { localStorage.setItem(TKEY, String(memTs)); } catch(e){}
+    if (window.ZZ && ZZ.saveGloss) { try { ZZ.saveGloss(mem); } catch(e){} }
+  }
+  /* 账号记录：远端更新就用远端，本地更新就推上去，两边都没有就纯本地 */
+  function zzGlossApply(rec){
+    if (!rec || !rec.gloss || !rec.gloss.d) { if (Object.keys(mem).length) pushUp(); return; }
+    const rts = rec.gloss.ts || 0;
+    if (rts > memTs){
+      mem = Object.assign({}, rec.gloss.d);
+      memTs = rts;
+      try { localStorage.setItem(KEY, JSON.stringify(mem)); localStorage.setItem(TKEY, String(memTs)); } catch(e){}
+      pool = []; refreshDone(); draw();
+    } else if (memTs > rts) { pushUp(); }
+  }
+  window.addEventListener('zz:ready', ()=>{
+    if (!window.ZZ) return;
+    ZZ.onLogin(zzGlossApply);
+    try { const r = ZZ.rec && ZZ.rec(); if (r) zzGlossApply(r); } catch(e){}
+  });
+  if (window.ZZ){
+    ZZ.onLogin(zzGlossApply);
+    try { const r = ZZ.rec && ZZ.rec(); if (r) zzGlossApply(r); } catch(e){}
+  }
   const entries = () => (window.Gloss && Gloss.entries) ? Gloss.entries() : [];
 
   function refreshDone(){
@@ -1519,7 +1546,7 @@ setTimeout(jPaintBadge, 0);
   function mark(ok){
     if (!cur) return;
     mem[cur.t] = ok ? 1 : 0;
-    save(); refreshDone(); draw();
+    save(); pushUp(); refreshDone(); draw();
   }
 
   box.querySelector('#gtShow').onclick = ()=> defEl.classList.remove('hidden');
@@ -1528,7 +1555,7 @@ setTimeout(jPaintBadge, 0);
   box.querySelector('#gtNext').onclick = ()=> draw();
   box.querySelector('#gtReset').onclick = ()=>{
     if (!confirm('清空「记住了」的进度？')) return;
-    mem = {}; save(); pool = []; draw();
+    mem = {}; save(); pushUp(); pool = []; draw();
   };
 
   document.addEventListener('keydown', (e)=>{
