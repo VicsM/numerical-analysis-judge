@@ -17,7 +17,7 @@
   let cfg = { site: '学习站点', sub: '', mode: 'bar', theme: 'light', kind: 'plain', nav: 'https://vicsm.github.io/nav/' };
   try { Object.assign(cfg, JSON.parse(script.getAttribute('data-zz') || '{}')); } catch (e) {}
 
-  const EMPTY = () => ({ v: 1, quiz: {}, vocab: { d: {}, ts: 0 } });
+  const EMPTY = () => ({ v: 1, quiz: {}, vocab: { d: {}, ts: 0 }, judge: null });
   const now = () => Date.now();
   const state = { user: null, rec: EMPTY(), online: true, dirty: false };
 
@@ -32,6 +32,7 @@
     if (!rec || rec.v !== 1) return EMPTY();
     if (!rec.quiz) rec.quiz = {};
     if (!rec.vocab) rec.vocab = { d: {}, ts: 0 };
+    if (!rec.judge) rec.judge = null;
     return rec;
   }
   function saveLocal(name, rec) { if (name) writeJSON(K_REC(name), rec); }
@@ -63,6 +64,7 @@
     const body = { v: 1, quiz: {}, vocab: { d: {}, ts: 0 } };
     Object.keys(rec.quiz).forEach(k => (body.quiz[k] = rec.quiz[k]));
     body.vocab = rec.vocab;
+    if (rec.judge) body.judge = rec.judge;
     state.dirty = false;
     const r = await api({ action: 'pushRec', name: state.user, rec: body });
     if (r.status === 200) { state.online = true; }
@@ -89,6 +91,18 @@
     if (rv && (rv.ts || 0) >= (loc.vocab.ts || 0) && rv.d && Object.keys(rv.d).length) {
       loc.vocab = rv; changed = true;
     } else if (loc.vocab.ts > ((rv && rv.ts) || 0)) needPush = true;
+    const rj = remote.judge, lj = loc.judge;
+    if (rj && rj.d && Object.keys(rj.d).length) {
+      const merged = Object.assign({}, rj.d, (lj && lj.d) || {});   /* 同题以本地为准 */
+      const before = lj ? JSON.stringify(lj.d || {}) : '';
+      if (!lj || JSON.stringify(merged) !== before) {
+        loc.judge = { d: merged, ts: Math.max(rj.ts || 0, (lj && lj.ts) || 0) };
+        changed = true;
+      }
+      if (before && Object.keys(merged).length > Object.keys(rj.d).length) needPush = true;
+    } else if (lj && Object.keys(lj.d || {}).length) {
+      needPush = true;
+    }
     loc.updatedAt = Math.max(loc.updatedAt || 0, remote.updatedAt || 0);
     return { changed, push: needPush };
   }
@@ -260,6 +274,12 @@
     /** 写入词汇记录（d = { 单元: { 题号: 选项下标 } }） */
     saveVocab(d) {
       state.rec.vocab = { d: d, ts: now() };
+      state.rec.updatedAt = now();
+      if (state.user) { saveLocal(state.user, state.rec); schedulePush(); }
+    },
+    /** 写入判断题记录（d = { "章-题号": "ok"|"bad" }） */
+    saveJudge(d) {
+      state.rec.judge = { d: d, ts: now() };
       state.rec.updatedAt = now();
       if (state.user) { saveLocal(state.user, state.rec); schedulePush(); }
     },

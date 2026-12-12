@@ -1013,9 +1013,51 @@ function showFeedback(pick,restore){
   if(!restore) nextBtn.focus({preventScroll:true});
 }
 
+
+/* ==========================================================
+   账号记录同步：判断题（rec.judge = { "章-题号": "ok"|"bad" }）
+   ========================================================== */
+const JLS='hna-answers-v1';
+let JANS={};
+try{ const raw=localStorage.getItem(JLS); if(raw) JANS=JSON.parse(raw)||{}; }catch(e){ JANS={}; }
+function jkeyOf(d){ return (d.s+1)+'-'+d.q; }
+function jSaveLocal(){ try{ localStorage.setItem(JLS, JSON.stringify(JANS)); }catch(e){} }
+function jStat(){ const v=Object.values(JANS); return {n:v.length, ok:v.filter(x=>x==='ok').length, bad:v.filter(x=>x==='bad').length}; }
+function jPaintBadge(){
+  const host=document.getElementById('progText'); if(!host||!host.parentNode) return;
+  let el=document.getElementById('zzJStat');
+  if(!el){
+    el=document.createElement('span'); el.id='zzJStat';
+    el.style.cssText='margin-left:10px;font-size:12.5px;color:var(--muted,#8a93a3);white-space:nowrap';
+    host.parentNode.appendChild(el);
+  }
+  const s=jStat();
+  el.textContent = s.n ? ('累计 '+s.n+' 题 · 对 '+s.ok+' · 错 '+s.bad) : '';
+}
+function jPayload(){
+  const v=Object.values(JANS), ok=v.filter(x=>x==='ok').length;
+  const detail={};
+  Object.keys(JANS).forEach(k=>{ detail[k] = JANS[k]==='ok' ? 'correct' : 'wrong'; });
+  return { answered: v.length, correct: ok, index: 0, detail: detail };
+}
+function jPush(){ if(!window.ZZ) return; try{ ZZ.saveJudge(JANS); ZZ.setQuiz('judge', jPayload()); }catch(e){} }
+function jPull(rec){
+  let d0=null;
+  if(rec && rec.judge && rec.judge.d) d0=rec.judge.d;
+  else if(rec && rec.quiz && rec.quiz.judge && rec.quiz.judge.d && rec.quiz.judge.d.detail){
+    const det=rec.quiz.judge.d.detail, o={};
+    Object.keys(det).forEach(k=>{ o[k] = det[k]==='correct' ? 'ok' : 'bad'; });
+    d0=o;
+  }
+  if(!d0) return;
+  Object.assign(JANS, d0); jSaveLocal(); jPaintBadge();
+}
+
 function choose(v){
   if(answers[pos]!==null) return;
   answers[pos]=v;
+  try{ const d0=DATA[order[pos]]; JANS[jkeyOf(d0)] = (v===d0.a)?'ok':'bad';
+       jSaveLocal(); jPaintBadge(); jPush(); }catch(e){}
   showFeedback(v,false);
   document.getElementById("okText").textContent=answers.filter((x,i)=>x!==null&&x===DATA[order[i]].a).length;
   document.getElementById("badText").textContent=answers.filter((x,i)=>x!==null&&x!==DATA[order[i]].a).length;
@@ -1203,6 +1245,11 @@ window.addEventListener("hashchange",()=>{
 </script>
   <link rel="stylesheet" href="assets/zzyn.css">
   <script>document.documentElement.setAttribute("data-zz-theme","light");document.documentElement.setAttribute("data-zz-tokens","on")</script>
-  <script src="assets/zzyn.js" data-zz='{"site": "高等数值分析 · 判断题", "sub": "9 章 · 86 题", "mode": "bar", "theme": "light"}'></script>
+  <script src="assets/zzyn.js" data-zz='{"site": "高等数值分析 · 判断题", "sub": "9 章 · 86 题", "mode": "bar", "theme": "light"}'>
+/* 登录 / 恢复会话后回填，并在首屏画一次徽标 */
+window.addEventListener('zz:ready', ()=>{ if(window.ZZ){ ZZ.onLogin(jPull); try{ const r=ZZ.rec&&ZZ.rec(); if(r) jPull(r); }catch(e){} } jPaintBadge(); });
+if(window.ZZ){ ZZ.onLogin(jPull); try{ const r0=ZZ.rec&&ZZ.rec(); if(r0) jPull(r0); }catch(e){} }
+setTimeout(jPaintBadge, 0);
+</script>
 </body>
 </html>
