@@ -491,6 +491,41 @@ body.hideans .q.revealed .exp{display:block}
   #glossView .gl-h{margin-top:20px}
 }
 
+
+/* ============ 一级模块（判断题 / 名词解释） ============ */
+.psec{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--line-2);margin-right:6px}
+.psec button{
+  border:0;background:transparent;color:var(--ink-2);font-family:inherit;font-size:14px;
+  padding:6px 14px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap}
+.psec button:hover{color:var(--accent)}
+.psec button.on{background:var(--card);color:var(--accent);font-weight:600;box-shadow:var(--shadow)}
+@media (max-width:720px){
+  .psec{order:-1;width:100%;margin:0 0 8px;justify-content:center}
+}
+
+/* ============ 名词抽卡自测 ============ */
+#glossTest{padding:10px 0 60px}
+#glossTest .gt-head{display:flex;align-items:center;gap:12px;margin:0 0 16px;color:var(--muted);font-size:13px}
+#glossTest .gt-head b{color:var(--ink);font-weight:600}
+#glossTest .gt-card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:28px 30px 22px;max-width:860px;margin:0 auto}
+#glossTest .gt-chap{color:var(--muted);font-size:12.5px;margin-bottom:10px}
+#glossTest .gt-term{font-size:26px;font-weight:700;color:var(--ink);margin:0 0 18px;letter-spacing:.01em}
+#glossTest .gt-def{
+  border-top:1px dashed var(--line);padding-top:16px;color:var(--ink-2);font-size:15.5px;line-height:2}
+#glossTest .gt-def.hidden{display:none}
+#glossTest .gt-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#glossTest .gt-actions button{
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-family:inherit;
+  font-size:14px;padding:9px 18px;border-radius:10px;cursor:pointer;transition:.15s}
+#glossTest .gt-actions button:hover{border-color:var(--accent);color:var(--accent)}
+#glossTest .gt-actions button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+#glossTest .gt-actions button.primary:hover{filter:brightness(1.05);color:#fff}
+#glossTest .gt-actions button.ok{border-color:var(--ok);color:var(--ok)}
+#glossTest .gt-actions button.no{border-color:var(--bad);color:var(--bad)}
+#glossTest .gt-hint{color:var(--muted);font-size:12.5px;margin:14px 0 0}
+
 </style>
 <script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
 <script defer src="vendor/mathjax/tex-svg.js"></script>
@@ -504,11 +539,18 @@ body.hideans .q.revealed .exp{display:block}
       <span class="sub">9 章 · 86 题</span>
     </div>
     <div class="spacer"></div>
+    <div class="psec" id="psec">
+      <button data-sec="judge" class="on">判断题</button>
+      <button data-sec="gloss">名词解释</button>
+    </div>
     <div class="seg" id="seg">
       <button data-mode="read" class="on">阅读</button>
       <button data-mode="test">自测</button>
-      <button data-mode="gloss">名词</button>
     </div>
+    <div class="seg hidden" id="segGloss">
+      <button data-mode="glist">浏览</button>
+      <button data-mode="gtest">抽卡自测</button>
+    </div><!--SEC-TABS-->
     <button class="iconbtn" id="ansToggle">隐藏答案</button>
     <button class="iconbtn ghost" id="themeBtn" title="切换深浅色">深色</button>
   </div>
@@ -609,6 +651,28 @@ body.hideans .q.revealed .exp{display:block}
     <div class="gl-meta" id="glMeta"></div>
     <div id="glList"></div>
   </section>
+
+  <!-- ============ 名词抽卡自测 ============ -->
+  <section id="glossTest" class="hidden">
+    <div class="gt-head">
+      <span>抽卡自测　已记住 <b id="gtDone">0</b> / <b id="gtAll">0</b></span>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="gtReset">重置进度</button>
+    </div>
+    <div class="gt-card">
+      <div class="gt-chap" id="gtChap"></div>
+      <h3 class="gt-term" id="gtTerm">—</h3>
+      <div class="gt-def hidden" id="gtDef"></div>
+      <div class="gt-actions">
+        <button id="gtShow" class="primary">看解释</button>
+        <button id="gtKnow" class="ok">记住了</button>
+        <button id="gtNo" class="no">没记住</button>
+        <button id="gtNext">下一个</button>
+      </div>
+      <p class="gt-hint">空格 = 看解释 / 下一个　Esc = 回到浏览</p>
+    </div>
+  </section>
+
 
 
 </div>
@@ -993,24 +1057,40 @@ window.addEventListener("scroll",()=>{
 syncMtoc(0);
 
 /* ---------- 模式切换 ---------- */
-const segBtns=[...document.querySelectorAll("#seg button")];
+const segBtns=[...document.querySelectorAll("#seg button, #segGloss button")];
 const readView=document.getElementById("readView");
 const testView=document.getElementById("testView");
+const segJudge=document.getElementById("seg");
+const segGloss=document.getElementById("segGloss");
 let mode="read";
 function setMode(m){
   mode=m;
+  const isGloss=(m==="glist"||m==="gtest");
+  if(segJudge) segJudge.classList.toggle("hidden",isGloss);
+  if(segGloss) segGloss.classList.toggle("hidden",!isGloss);
   segBtns.forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
+  document.querySelectorAll("#psec button").forEach(b=>b.classList.toggle("on", b.dataset.sec===(isGloss?"gloss":"judge")));
   readView.classList.toggle("hidden",m!=="read");
   testView.classList.toggle("hidden",m!=="test");
   const gv=document.getElementById("glossView");
-  if(gv) gv.classList.toggle("hidden",m!=="gloss");
-  if(m==="gloss" && window.Gloss) Gloss.enter();
-  segBtns.forEach(b=>{ if(b.dataset.mode==="gloss") b.classList.toggle("on",m==="gloss"); });
+  if(gv) gv.classList.toggle("hidden",m!=="glist");
+  const gt=document.getElementById("glossTest");
+  if(gt) gt.classList.toggle("hidden",m!=="gtest");
+  if(m==="glist" && window.Gloss) Gloss.enter();
+  if(m==="gtest" && window.GlossTest) GlossTest.enter();
   ansToggle.style.visibility=m==="read"?"visible":"hidden";
   if(m==="test") startTest(ordMode==="rand"?shuffled(allOrder()):allOrder());
   window.scrollTo({top:0,behavior:"instant"});
 }
 segBtns.forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+/* 一级模块切换：判断题→阅读，名词解释→浏览 */
+const psecBtns=[...document.querySelectorAll("#psec button")];
+function setSec(sec){
+  psecBtns.forEach(b=>b.classList.toggle("on",b.dataset.sec===sec));
+  setMode(sec==="gloss"?"glist":"read");
+}
+psecBtns.forEach(b=>b.addEventListener("click",()=>setSec(b.dataset.sec)));
+
 
 /* ==========================================================
    自测模式
@@ -1395,13 +1475,69 @@ setTimeout(jPaintBadge, 0);
 
   /* 供 setMode 调用：首次进入才渲染 */
 
-  /* 顶栏「名词解释」按钮 → 切到名词模式 */
-  const gb = document.getElementById('glossBtn');
-  if (gb) gb.onclick = () => {
-    const b = document.querySelector('#seg button[data-mode="gloss"]');
-    if (b) b.click();
+  window.Gloss = {
+    enter(){ if (!rendered){ rendered = true; render(); } else { typeset(); } },
+    entries(){ return DATA; },
+    names(){ return NAMES; }
   };
-  window.Gloss = { enter(){ if (!rendered){ rendered = true; render(); } else { typeset(); } } };
+})();
+
+
+/* ============ 名词抽卡自测 ============ */
+(function(){
+  const box = document.getElementById('glossTest');
+  if (!box) return;
+  const KEY = 'zh_gloss_mem_v1';
+  const termEl = box.querySelector('#gtTerm'), chapEl = box.querySelector('#gtChap');
+  const defEl = box.querySelector('#gtDef'), doneEl = box.querySelector('#gtDone'), allEl = box.querySelector('#gtAll');
+  let pool = [], cur = null, mem = {};
+  try { mem = JSON.parse(localStorage.getItem(KEY)||'{}') || {}; } catch(e){ mem = {}; }
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch(e){} };
+  const entries = () => (window.Gloss && Gloss.entries) ? Gloss.entries() : [];
+
+  function refreshDone(){
+    allEl.textContent = entries().length;
+    doneEl.textContent = Object.keys(mem).filter(k=>mem[k]===1).length;
+  }
+  function draw(){
+    const all = entries();
+    if (!pool.length){
+      pool = all.filter(e=>mem[e.t]!==1).map(e=>e.t);
+      if (!pool.length) pool = all.map(e=>e.t);
+      for (let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    }
+    const t = pool.pop();
+    cur = all.find(e=>e.t===t) || all[0];
+    chapEl.textContent = '第 ' + cur.c + ' 章 · ' + (window.Gloss.names()[cur.c]||'');
+    termEl.textContent = cur.t;
+    defEl.innerHTML = cur.d;
+    defEl.classList.add('hidden');
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([defEl]).catch(()=>{});
+    refreshDone();
+  }
+  function mark(ok){
+    if (!cur) return;
+    mem[cur.t] = ok ? 1 : 0;
+    save(); refreshDone(); draw();
+  }
+
+  box.querySelector('#gtShow').onclick = ()=> defEl.classList.remove('hidden');
+  box.querySelector('#gtKnow').onclick = ()=> mark(true);
+  box.querySelector('#gtNo').onclick = ()=> mark(false);
+  box.querySelector('#gtNext').onclick = ()=> draw();
+  box.querySelector('#gtReset').onclick = ()=>{
+    if (!confirm('清空「记住了」的进度？')) return;
+    mem = {}; save(); pool = []; draw();
+  };
+
+  document.addEventListener('keydown', (e)=>{
+    if (box.classList.contains('hidden')) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')) return;
+    if (e.code === 'Space'){ e.preventDefault(); if (defEl.classList.contains('hidden')) defEl.classList.remove('hidden'); else draw(); }
+  });
+
+  window.GlossTest = { enter(){ pool = pool || []; draw(); } };
 })();
 
 </script>
