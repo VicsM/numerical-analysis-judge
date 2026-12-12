@@ -149,6 +149,7 @@ html[data-theme="dark"] .pop{box-shadow:0 16px 44px -14px rgba(0,0,0,.8)}
 .iconbtn:hover{border-color:var(--accent);color:var(--accent)}
 .iconbtn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
 .iconbtn.ghost{background:transparent}
+a.iconbtn{display:inline-flex;align-items:center;text-decoration:none}
 
 /* ---------- layout ---------- */
 .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 90px}
@@ -458,6 +459,7 @@ body.hideans .q.revealed .exp{display:block}
       <button data-mode="read" class="on">阅读</button>
       <button data-mode="test">自测</button>
     </div>
+    <a class="iconbtn glosslink" href="gloss.html">名词解释</a>
     <button class="iconbtn" id="ansToggle">隐藏答案</button>
     <button class="iconbtn ghost" id="themeBtn" title="切换深浅色">深色</button>
   </div>

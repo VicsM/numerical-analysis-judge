@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>名词解释 · 高等数值分析</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/avatar-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/avatar-64.png">
+<link rel="apple-touch-icon" href="assets/avatar-180.png">
+<link rel="stylesheet" href="assets/zzyn.css">
+<style>
+:root{
+  --paper:#f6f5f1; --card:#fff; --ink:#1a2230; --ink2:#3d4756; --mute:#7b8494;
+  --line:#e2ddd2; --line2:#d3ccc0; --accent:#1f4fd8; --accent-soft:#e8eefc;
+  --ok:#17734a; --ok-soft:#e4f4ec; --warn:#a8410e; --warn-soft:#fdeee5;
+  --serif:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+  --r:12px;
+}
+html[data-dsh-light]{--paper:#f6f5f1; --card:#fff; --ink:#1a2230; --line:#e2ddd2}
+html[data-dsh-theme="dark"]{
+  --paper:#0f1319; --card:#161c24; --ink:#e9eef6; --ink2:#c3ccda; --mute:#8b95a5;
+  --line:#232c38; --line2:#2e3947; --accent:#8fb3ff; --accent-soft:#1b2a44;
+  --ok:#6fd3a2; --ok-soft:#12291f; --warn:#f0a37c; --warn-soft:#2a1a12;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 var(--sans);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;
+  padding:10px 18px;background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .brand{font-family:var(--serif);font-weight:700;font-size:16px;letter-spacing:.02em}
+.topbar .sub{color:var(--mute);font-size:12.5px}
+.topbar .spacer{flex:1}
+.topbar .link{padding:6px 12px;border:1px solid var(--line2);border-radius:999px;font-size:13px;color:var(--ink2)}
+.topbar .link:hover{border-color:var(--accent);color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+h1{margin:6px 0 6px;font-family:var(--serif);font-size:30px;letter-spacing:.02em}
+.lede{color:var(--ink2);font-size:13.5px;margin:0 0 4px}
+.meta-line{color:var(--mute);font-size:12.5px;margin-top:2px}
+.tools{position:sticky;top:49px;z-index:35;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  padding:12px 0 10px;background:linear-gradient(var(--paper) 78%,transparent)}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--line2);border-radius:999px;padding:8px 14px}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:14px var(--sans);outline:none}
+.btn{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;
+  padding:7px 13px;font:13px var(--sans);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{background:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+.chip{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;
+  padding:5px 12px;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.list{display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card>summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;
+  padding:10px 15px;font-weight:600;font-size:15px}
+.chhead{display:flex;align-items:center;gap:9px;margin:22px 0 2px;font-family:var(--serif);
+  font-size:15px;font-weight:600;letter-spacing:.01em}
+.chhead:first-child{margin-top:4px}
+.chhead b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;
+  padding:0 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);
+  font-family:var(--mono);font-size:12px}
+.chhead span{margin-left:auto;color:var(--mute);font:12px var(--sans)}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary .no{font-family:var(--mono);font-size:12px;color:var(--mute);min-width:26px}
+.card>summary .term{flex:1;font-family:var(--serif);letter-spacing:.01em}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--mute)}
+.badge.add{color:var(--warn);border-color:#e8c9b6;background:var(--warn-soft)}
+.badge.orig{color:var(--ok);border-color:#bfe0d1;background:var(--ok-soft)}
+.card[open]>summary .no,.card[open]>summary .term{color:var(--accent)}
+.card .body{padding:0 16px 16px 52px;color:var(--ink2);font-size:14.5px}
+.card .body p{margin:8px 0}
+.card .body .src{margin-top:10px}
+.card .body .src img{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin-top:8px}
+.card .body .fold{font-size:12.5px;color:var(--mute);cursor:pointer;border:0;background:none;padding:0}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+/* 自测 */
+.mask{position:fixed;inset:0;background:rgba(12,16,22,.55);display:none;z-index:60;
+  align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.quiz{width:min(680px,100%);background:var(--card);border:1px solid var(--line2);border-radius:16px;
+  padding:22px 24px;box-shadow:0 24px 60px rgba(10,15,25,.28)}
+.quiz .qtop{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px}
+.quiz .qtop .spacer{flex:1}
+.quiz .qterm{font-family:var(--serif);font-size:26px;margin:14px 0 4px}
+.quiz .qchapter{color:var(--mute);font-size:12.5px}
+.quiz .qdef{margin:16px 0 0;padding:14px 16px;background:var(--paper);border-radius:10px;
+  color:var(--ink2);font-size:14.5px;display:none}
+.quiz .qdef.on{display:block}
+.quiz .qimg{max-width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px;display:none}
+.quiz .qimg.on{display:block}
+.quiz .qacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.quiz .stat{margin-left:auto;color:var(--mute);font-size:12.5px;align-self:center}
+.quiz .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (max-width:640px){
+  h1{font-size:24px}
+  .wrap{padding:18px 14px 50px}
+  .card .body{padding-left:16px}
+  .tools{top:44px}
+  .quiz .qterm{font-size:22px}
+  /* 顶栏在手机上折行：第一行站名，第二行动作 */
+  .topbar{flex-wrap:wrap;gap:8px 10px;padding:9px 12px}
+  .topbar .brand{font-size:15px;white-space:nowrap}
+  .topbar .sub{display:none}
+  .topbar .spacer{display:none}
+  .topbar .link{padding:6px 10px;font-size:12.5px;white-space:nowrap}
+  .topbar .link.back{margin-left:auto}
+}
+</style>
+<script src="assets/zzyn.js" data-zz='{"site":"高等数值分析 · 名词解释","sub":"九章 63 条 · 折叠卡 / 抽卡自测","mode":"bar","theme":"auto","kind":"plain","nav":"https://vicsm.github.io/nav/"}'></script>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">名词解释</div>
+  <div class="sub">高等数值分析 · 九章 63 条</div>
+  <div class="spacer"></div>
+  <a class="link" href="./">← 判断题</a>
+  <button class="btn" id="quizBtn">随机抽卡 · 自测</button>
+</div>
+<div class="wrap">
+  <h1>名词解释</h1>
+  <p class="lede">点标题展开解释。带「原文」标记的来自你给的资料，附教材定义截图；带「补充」标记的是按九章补齐的简明定义。</p>
+  <p class="meta-line" id="cnt"></p>
+
+  <div class="tools">
+    <label class="search">🔍 <input id="q" placeholder="搜名词或解释，如 有效数字、样条、谱半径"></label>
+    <button class="btn ghost" id="expand">全部展开</button>
+    <button class="btn ghost" id="collapse">全部收起</button>
+  </div>
+  <div class="chips">
+    <button class="chip on" data-c="0">全部</button>
+    <button class="chip" data-c="1">1. 误差、病态性与算法稳定性</button>
+    <button class="chip" data-c="2">2. 插值法</button>
+    <button class="chip" data-c="3">3. 函数逼近与快速傅里叶变换</button>
+    <button class="chip" data-c="4">4. 数值积分</button>
+    <button class="chip" data-c="5">5. 线性方程组的直接解法</button>
+    <button class="chip" data-c="6">6. 线性方程组的迭代解法</button>
+    <button class="chip" data-c="7">7. 非线性方程（组）求根</button>
+    <button class="chip" data-c="8">8. 常微分方程初值问题的数值解法</button>
+    <button class="chip" data-c="9">9. 矩阵特征值计算</button>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="quiz">
+    <div class="qtop"><span>随机抽卡</span><span class="spacer"></span><span id="qstat"></span>
+      <button class="btn ghost" id="qclose">关闭</button></div>
+    <div class="qterm" id="qterm"></div>
+    <div class="qchapter" id="qchapter"></div>
+    <div class="qdef" id="qdef"></div>
+    <img class="qimg" id="qimg" alt="教材原文截图">
+    <div class="qacts">
+      <button class="btn primary" id="qnext">看解释</button>
+      <button class="btn" id="qknow">记住了</button>
+      <button class="btn" id="qforget">没记住</button>
+      <span class="stat">空格 = 看解释 / 下一个　Esc = 关闭</span>
+    </div>
+  </div>
+</div>
+
+<script>
+
+const DATA = [{"t":"数值分析","c":1,"s":"orig","d":"数值分析也称计算数学，研究用计算机求解各种数学问题的数值计算方法及其理论与软件实现。四个特点：①面向计算机，算法只含四则与逻辑运算；②有可靠的理论分析，保证收敛性与数值稳定性并分析误差；③有好的计算复杂性（省时间、省存储）；④有数值实验验证。","img":null},{"t":"模型误差","c":1,"s":"orig","d":"数学模型与实际问题之间出现的误差。数学模型是对实际问题抽象简化得到的，因而本身是近似的。","img":null},{"t":"观测误差","c":1,"s":"orig","d":"数学模型中根据观测得到的物理量（温度、长度、电压等）所带的误差。","img":null},{"t":"截断误差（方法误差）","c":1,"s":"orig","d":"数学模型得不到精确解时用数值方法求近似解，近似解与精确解之间的误差。","img":null},{"t":"舍入误差","c":1,"s":"orig","d":"受计算机字长限制，原始数据在机器上表示产生误差，计算过程又产生新的误差，这类误差称舍入误差。","img":null},{"t":"绝对误差与误差限","c":1,"s":"orig","d":"设 x 为准确值，x* 为近似值，称 e* = x* − x 为绝对误差（简称误差）。若 |e*| ≤ ε*，则 ε* 称为绝对误差限，工程上常记作 x = x* ± ε*。","img":"image1.jpg"},{"t":"相对误差与相对误差限","c":1,"s":"orig","d":"误差 e* 与准确值 x 的比值称为相对误差，记 e_r* = e*/x ≈ (x* − x)/x*；其绝对值上界称为相对误差限。相对误差是无量纲量，便于比较不同量级的误差。","img":null},{"t":"有效数字","c":1,"s":"orig","d":"若近似值 x* 的误差限是某一位的半个单位，且该位到 x* 的第一位非零数字共有 n 位，则称 x* 有 n 位有效数字。写成 x* = ±10^m (a₁ + a₂·10⁻¹ + … + aₙ·10^-(n-1))，则 |x − x*| ≤ ½·10^(m-n+1)。","img":null},{"t":"算法的数值稳定性","c":1,"s":"orig","d":"输入数据有误差时，若计算过程中舍入误差不增长，称算法数值稳定；否则不稳定。初始数据误差在计算中传播使结果误差增长很快，就是数值不稳定。","img":null},{"t":"病态问题与条件数","c":1,"s":"orig","d":"数值问题本身若输入有微小扰动就引起输出相对误差很大，称病态问题。计算函数值问题的条件数 C_p = |x·f′(x)/f(x)|；C_p 很大时输入的小误差被放大成输出的很大误差。","img":"image3.jpg"},{"t":"避免误差危害的原则","c":1,"s":"orig","d":"不用数值不稳定的算法；避免两相近数相减、避免用绝对值很小的数作除数；注意运算次序、减少运算次数，防止有效数字损失。","img":null},{"t":"插值函数与插值节点","c":2,"s":"orig","d":"设 y = f(x) 在 [a,b] 有定义，已知节点 a ≤ x₀ < x₁ < … < xₙ ≤ b 上的值 y₀,…,yₙ。若存在简单函数 P(x) 使 P(x_i) = y_i（i = 0..n），称 P(x) 为 f(x) 的插值函数，x₀..xₙ 为插值节点。","img":"image4.jpg"},{"t":"一阶均差（差商）","c":2,"s":"orig","d":"f[x₀, x_k] = (f(x_k) − f(x₀)) / (x_k − x₀) 称为 f(x) 关于点 x₀, x_k 的一阶均差；二阶均差 f[x₀,x₁,x_k] = (f[x₀,x_k] − f[x₀,x₁]) / (x_k − x₁)。","img":"image5.jpg"},{"t":"k 阶均差","c":2,"s":"orig","d":"f[x₀,…,x_k] = (f[x₁,…,x_k] − f[x₀,…,x_(k-1)]) / (x_k − x₀)，均差也称差商；均差与节点次序无关，可用均差表递推计算。","img":"image6.jpg"},{"t":"埃尔米特插值多项式","c":2,"s":"orig","d":"不仅要求节点上函数值相等，还要求对应导数值（甚至高阶导数）也相等的插值多项式。","img":null},{"t":"拉格朗日插值多项式","c":2,"s":"add","d":"Lₙ(x) = Σ y_i·l_i(x)，基函数 l_i(x) = Π_(j≠i) (x − x_j)/(x_i − x_j)。余项 Rₙ(x) = f^(n+1)(ξ)/(n+1)! · Π(x − x_i)。节点增多时高次插值会出现龙格现象。","img":null},{"t":"牛顿插值多项式","c":2,"s":"add","d":"Nₙ(x) = f(x₀) + f[x₀,x₁](x−x₀) + … + f[x₀,…,xₙ](x−x₀)…(x−x_(n-1))。与拉格朗日多项式是同一个多项式，但增加节点时只需追加一项，便于逐步计算。","img":null},{"t":"三次样条插值","c":2,"s":"add","d":"在每个小区间上是三次多项式，整体二阶连续可导，并满足插值条件；常用自然边界（两端二阶导为 0）或固定边界（给定端点一阶导）。比高次多项式插值稳定，不出现龙格现象。","img":null},{"t":"龙格现象","c":2,"s":"add","d":"在等距节点上用高次多项式插值 f(x) = 1/(1+x²) 一类函数时，区间两端插值多项式剧烈振荡、不收敛于 f(x) 的现象。克服办法：分段低次插值、样条插值或选择切比雪夫节点。","img":null},{"t":"插值余项","c":2,"s":"add","d":"Rₙ(x) = f(x) − Pₙ(x) = f^(n+1)(ξ)/(n+1)! · ω(x)，其中 ω(x) = Π(x − x_i)，ξ 位于包含 x 与节点的区间内。它给出插值误差的定量估计。","img":null},{"t":"函数逼近问题","c":3,"s":"orig","d":"在区间 [a,b] 上用简单函数逼近已知复杂函数：对给定的 f(x) ∈ A，在便于计算的函数类 B 中求 p(x) ∈ B，使 p(x) 与 f(x) 的误差在某种度量意义下最小。","img":"image7.jpg"},{"t":"连续函数空间","c":3,"s":"orig","d":"函数类 A 通常取区间 [a,b] 上的连续函数，记 C[a,b]，称连续函数空间；在其上可定义范数与内积，从而度量逼近误差。","img":"image8.jpg"},{"t":"权函数","c":3,"s":"orig","d":"设 [a,b] 上非负函数 ρ(x) 满足：① ∫ x^k ρ(x)dx 存在且有限（k = 0,1,…）；② 对非负连续 g(x)，若 ∫ g(x)ρ(x)dx = 0 则 g(x) ≡ 0。则称 ρ(x) 为 [a,b] 上的权函数。","img":"image10.jpg"},{"t":"带权正交","c":3,"s":"orig","d":"若 f, g ∈ C[a,b]，ρ(x) 为权函数，且 (f,g) = ∫ ρ(x)f(x)g(x)dx = 0，则称 f 与 g 在 [a,b] 上带权 ρ(x) 正交。","img":"image11.jpg"},{"t":"正交函数族","c":3,"s":"orig","d":"若函数族 {φ_k(x)} 满足 ∫ ρ(x)φ_j(x)φ_k(x)dx = 0（j ≠ k）、= A_k > 0（j = k），则称 {φ_k} 是 [a,b] 上带权 ρ(x) 的正交函数族。","img":"image12.jpg"},{"t":"向量范数","c":3,"s":"orig","d":"三维欧氏空间中向量长度概念的推广。‖x‖ 满足正定性、齐次性、三角不等式；常用 1-范数、2-范数、∞-范数。","img":null},{"t":"最佳一致逼近","c":3,"s":"add","d":"在 Hₙ（次数不超过 n 的多项式）中求 P(x) 使 max|f(x) − P(x)| 最小，即一致范数意义下的最优；由切比雪夫交错定理刻画，最佳逼近多项式存在且唯一。","img":null},{"t":"最佳平方逼近","c":3,"s":"add","d":"在 Hₙ 中求 P 使 ‖f − P‖₂² = ∫ ρ(x)(f − P)² dx 最小。等价于在正交基下取傅里叶系数，误差可由广义傅里叶级数截断估计。","img":null},{"t":"最小二乘拟合","c":3,"s":"add","d":"数据带误差、不要求曲线过点时，取 φ(x) 使 Σ ω_i (y_i − φ(x_i))² 最小；对线性模型得正规方程组。数据量大或含噪声时比插值更合适。","img":null},{"t":"勒让德多项式","c":3,"s":"add","d":"区间 [−1,1]、权 ρ = 1 的正交多项式族 Pₙ(x)，由 P₀ = 1、P₁ = x 与递推 (n+1)P_(n+1) = (2n+1)xPₙ − nP_(n-1) 生成；首项系数为 (2n)!/(2ⁿ(n!)²)。","img":null},{"t":"切比雪夫多项式","c":3,"s":"add","d":"Tₙ(x) = cos(n·arccos x)，在 [−1,1] 上关于权 1/√(1−x²) 正交；首项系数 2^(n−1)（n ≥ 1），在首项系数为 1 的多项式中 |T̃ₙ| 的最大绝对值最小（最小零偏差性质）。","img":null},{"t":"离散傅里叶变换与 FFT","c":3,"s":"add","d":"DFT：X_k = Σ_(j=0)^(N-1) x_j·e^(−2πijk/N)。FFT 利用旋转因子的周期性与对称性把运算量从 O(N²) 降到 O(N log N)，N 为 2 的幂时最方便，但 N 不是 2 的幂也能用其他分解方法。","img":null},{"t":"代数精度","c":4,"s":"orig","d":"若求积公式对次数不超过 m 的多项式都能准确成立，而对 m+1 次多项式不准确成立，则称该公式具有 m 次代数精度。它是衡量求积公式好坏的重要指标。","img":"image13.jpg"},{"t":"牛顿-科茨公式","c":4,"s":"add","d":"在等距节点上对 f 作 n 次插值再积分得到的求积公式，∫ f ≈ (b−a)Σ C_i^(n) f(x_i)，C_i^(n) 为科茨系数；n = 1 是梯形公式，n = 2 是辛普森公式。","img":null},{"t":"辛普森公式","c":4,"s":"add","d":"∫_a^b f ≈ (b−a)/6 · [f(a) + 4f((a+b)/2) + f(b)]，具有 3 次代数精度；复化辛普森公式把区间 n 等分后逐段使用。","img":null},{"t":"高斯求积公式","c":4,"s":"add","d":"节点与权系数都待定，用 n+1 个节点可达到 2n+1 次代数精度（最高）；节点是相应正交多项式的零点，权系数全为正，故数值稳定。","img":null},{"t":"龙贝格积分","c":4,"s":"add","d":"对复化梯形公式做理查森外推：T_(m,k) = (4^k·T_(m,k-1) − T_(m-1,k-1))/(4^k − 1)，可快速提高精度并给出误差估计，适合光滑被积函数。","img":null},{"t":"复化求积","c":4,"s":"add","d":"把 [a,b] 分成若干小区间，在每个小区间上用低阶公式再求和。可提高精度并抑制高阶公式的数值不稳定，步长减半时误差按阶下降。","img":null},{"t":"矩阵范数","c":5,"s":"orig","d":"R^(n×n) 上满足正定性、齐次性、三角不等式与相容性 ‖AB‖ ≤ ‖A‖·‖B‖ 的非负实值函数 ‖A‖，称为矩阵范数。","img":"image9.jpg"},{"t":"算子范数（从属范数）","c":5,"s":"orig","d":"由向量范数诱导：‖A‖ = max_(x≠0) ‖Ax‖/‖x‖。它自动满足相容性，是最常用的一类矩阵范数；1-范数为最大列和，∞-范数为最大行和，2-范数为最大奇异值。","img":"image14.jpg"},{"t":"高斯消去法与列主元","c":5,"s":"add","d":"通过初等行变换把 A 化为上三角再回代。为避免小主元放大误差，每步选列中绝对值最大的元素作主元（列主元消去法）；若 A 的各阶顺序主子式非零则可不选主元。","img":null},{"t":"LU 分解","c":5,"s":"add","d":"把 A 分解为下三角 L 与上三角 U 之积（杜尔里特尔：L 单位下三角；克劳特：U 单位上三角），解 Ax = b 化为两次三角回代；带主元时写作 PA = LU。","img":null},{"t":"矩阵条件数","c":5,"s":"add","d":"cond(A) = ‖A‖·‖A⁻¹‖ ≥ 1。它刻画方程组对右端扰动的敏感度：cond(A) 大则 A 病态，右端小扰动会引起解的大误差；正交矩阵条件数为 1。","img":null},{"t":"严格对角占优","c":5,"s":"add","d":"若 |a_ii| > Σ_(j≠i)|a_ij|（i = 1..n），称 A 按行严格对角占优。此时 A 非奇异，高斯消去法不选主元也稳定。","img":null},{"t":"雅可比迭代","c":6,"s":"add","d":"把 A 拆成 D − L − U，迭代 x^(k+1) = D⁻¹(L+U)x^(k) + D⁻¹b；分量形式 x_i^(k+1) = (b_i − Σ_(j≠i) a_ij x_j^(k))/a_ii。收敛的充要条件是谱半径 ρ(D⁻¹(L+U)) < 1。","img":null},{"t":"高斯-塞德尔迭代","c":6,"s":"add","d":"在雅可比基础上立即使用本步已算出的新分量：x_i^(k+1) = (b_i − Σ_(j<i) a_ij x_j^(k+1) − Σ_(j>i) a_ij x_j^(k))/a_ii。A 对称正定或严格对角占优时收敛。","img":null},{"t":"SOR 迭代","c":6,"s":"add","d":"带松弛因子 ω 的加权形式：x^(k+1) = (1−ω)x^(k) + ω·(高斯-塞德尔步)。ω = 1 即 G-S；0 < ω < 2 时对对称正定 A 收敛，ω 过大或过小都会变慢甚至发散。","img":null},{"t":"谱半径与迭代收敛性","c":6,"s":"add","d":"ρ(B) = max|λ_i(B)|。迭代 x^(k+1) = Bx^(k) + f 对任意初值收敛的充要条件是 ρ(B) < 1；ρ(B) 越小收敛越快。","img":null},{"t":"不动点","c":7,"s":"orig","d":"把 f(x) = 0 改写成等价形式 x = φ(x)。若 x* 满足 f(x*) = 0，则 x* = φ(x*)；反之亦然，称 x* 为 φ 的一个不动点。","img":"image15.jpg"},{"t":"局部收敛","c":7,"s":"orig","d":"设 φ 有不点 x*，若存在 x* 的某个邻域 R: |x − x*| ≤ δ，对任意 x₀ ∈ R，迭代 x_(k+1) = φ(x_k) 产生的序列 {x_k} ⊂ R 且收敛到 x*，则称该迭代法局部收敛。","img":"image16.jpg"},{"t":"二分法","c":7,"s":"add","d":"f 在 [a,b] 连续且 f(a)f(b) < 0 时，反复取中点、保留变号区间。必收敛，误差约 (b−a)/2^(k+1)，但收敛慢（线性）且不能求偶重根。","img":null},{"t":"牛顿法（切线法）","c":7,"s":"add","d":"x_(k+1) = x_k − f(x_k)/f′(x_k)。单根附近二阶收敛；重根时降为一阶，可用 x_(k+1) = x_k − m·f/f′ 修正。对初值敏感，f′ 接近 0 时不稳定。","img":null},{"t":"弦截法","c":7,"s":"add","d":"用差商代替导数：x_(k+1) = x_k − f(x_k)(x_k − x_(k-1))/(f(x_k) − f(x_(k-1)))。收敛阶约 1.618（超线性），不需计算导数。","img":null},{"t":"收敛阶","c":7,"s":"add","d":"若 lim |x_(k+1) − x*| / |x_k − x*|^p = C ≠ 0，称迭代 p 阶收敛；p = 1 线性、p = 2 平方（二次）收敛。牛顿法 p = 2，弦截法 p ≈ 1.618，二分法 p = 1。","img":null},{"t":"欧拉法","c":8,"s":"add","d":"y_(n+1) = y_n + h·f(x_n, y_n)。显式、一阶（局部截断误差 O(h²)），简单但精度低、稳定性差。","img":null},{"t":"改进欧拉法","c":8,"s":"add","d":"先用欧拉法预测 ȳ_(n+1)，再用梯形公式校正：y_(n+1) = y_n + h/2·[f(x_n,y_n) + f(x_(n+1), ȳ_(n+1))]。二阶精度，属预测-校正法。","img":null},{"t":"龙格-库塔法","c":8,"s":"add","d":"用若干斜率加权平均构造高阶单步法；经典四阶 RK：k₁..k₄ 加权 (k₁ + 2k₂ + 2k₃ + k₄)/6，局部截断误差 O(h⁵)。精度高、可自启动，但每步需多次计算 f。","img":null},{"t":"局部截断误差与方法的阶","c":8,"s":"add","d":"假设 y_n 精确时，一步公式给出的 y_(n+1) 与真解之差：T_(n+1) = O(h^(p+1)) 称方法为 p 阶。整体误差比局部误差低一阶。","img":null},{"t":"刚性方程与 A-稳定","c":8,"s":"add","d":"解的分量变化速度相差悬殊的方程组称刚性方程，显式方法受稳定性限制步长极小。若方法对任意步长 h 用 test 方程 y′ = λy（Re λ < 0）都稳定，称 A-稳定；隐式方法（如梯形法、隐式 RK）才可能 A-稳定。","img":null},{"t":"幂法与反幂法","c":9,"s":"add","d":"幂法：任取 x₀，反复 x_(k+1) = Ax_k / ‖Ax_k‖，主特征值占优时收敛到 |λ₁| 及对应特征向量；反幂法用 A⁻¹（解线性方程组）求模最小特征值，配合原点平移可求指定附近的特征值。","img":null},{"t":"QR 方法","c":9,"s":"add","d":"对 A 作 QR 分解 A = QR，再令 A₁ = RQ，重复得 A_k 逐渐趋于上三角（或分块上三角），对角块给出特征值；用 Householder 先化 Hessenberg 型可减少运算量，位移可加速收敛。","img":null},{"t":"相似变换与 Householder 变换","c":9,"s":"add","d":"相似变换 A → P⁻¹AP 保持特征值不变；Householder 矩阵 H = I − 2vvᵀ/vᵀv 是对称正交阵，可把向量映到坐标轴方向，用于化 Hessenberg 型或三对角型。","img":null},{"t":"瑞利商","c":9,"s":"add","d":"对实对称 A 与非零 x，R(x) = xᵀAx/xᵀx 位于 [λ_min, λ_max]；x 为特征向量时取到对应特征值。瑞利商迭代把反幂法与瑞利商结合，收敛极快（三次）。","img":null}];
+const CH = {"1": "误差、病态性与算法稳定性", "2": "插值法", "3": "函数逼近与快速傅里叶变换", "4": "数值积分", "5": "线性方程组的直接解法", "6": "线性方程组的迭代解法", "7": "非线性方程（组）求根", "8": "常微分方程初值问题的数值解法", "9": "矩阵特征值计算"};
+const LS_MEM = 'gloss-mem-v1';
+let mem = {};
+try { mem = JSON.parse(localStorage.getItem(LS_MEM) || '{}'); } catch (e) { mem = {}; }
+const $ = (s) => document.querySelector(s);
+
+let chapter = 0;          // 0 = 全部
+let q = '';
+
+function saveMem() { try { localStorage.setItem(LS_MEM, JSON.stringify(mem)); } catch (e) {} }
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function visible() {
+  const k = q.trim().toLowerCase();
+  return DATA.map((e, i) => ({ e, i })).filter(({ e }) => {
+    if (chapter && e.c !== chapter) return false;
+    if (!k) return true;
+    return (e.t + ' ' + e.d + ' ' + CH[e.c]).toLowerCase().includes(k);
+  });
+}
+
+function render() {
+  const box = $('#list');
+  const rows = visible();
+  if (!rows.length) { box.innerHTML = '<div class="empty">没有匹配的名词，换个关键词或点「全部」。</div>'; $('#cnt').textContent = '0 / ' + DATA.length + ' 条'; return; }
+  const groups = {};
+  rows.forEach((r) => { (groups[r.e.c] = groups[r.e.c] || []).push(r); });
+  box.innerHTML = Object.keys(groups).map((c) => {
+    const items = groups[c].map(({ e, i }) => {
+    const no = String(i + 1).padStart(2, '0');
+    const known = mem[i] === 1;
+    const img = e.img ? `<div class="src"><button class="fold" data-img="${esc(e.img)}">▸ 看原文（教材定义截图）</button></div>` : '';
+    return `<details class="card" data-i="${i}">
+      <summary><span class="no">${no}</span><span class="term">${esc(e.t)}</span>
+        <span class="badge ${e.s === 'add' ? 'add' : 'orig'}">${e.s === 'add' ? '补充' : '原文'}</span>
+        ${known ? '<span class="badge" title="自测中标记为已记住">已记住</span>' : ''}
+      </summary>
+      <div class="body"><p>${esc(e.d)}</p>${img}</div>
+    </details>`;
+    }).join('');
+    return '<h2 class="chhead"><b>' + c + '</b>' + esc(CH[c]) + '<span>' + groups[c].length + ' 条</span></h2>' + items;
+  }).join('');
+  $('#cnt').textContent = rows.length + ' / ' + DATA.length + ' 条';
+  box.querySelectorAll('[data-img]').forEach((b) => {
+    b.onclick = (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const card = b.closest('.body');
+      if (card.querySelector('img')) { card.querySelector('img').remove(); b.textContent = '▸ 看原文（教材定义截图）'; return; }
+      const im = document.createElement('img');
+      im.src = 'gloss/' + b.dataset.img;
+      im.alt = '教材原文截图';
+      card.appendChild(im);
+      b.textContent = '▾ 收起原文截图';
+    };
+  });
+}
+
+function setChapter(c) {
+  chapter = c;
+  document.querySelectorAll('.chip').forEach((el) => el.classList.toggle('on', Number(el.dataset.c) === c));
+  render();
+}
+
+$('#q').addEventListener('input', (e) => { q = e.target.value; render(); });
+document.querySelectorAll('.chip').forEach((el) => { el.onclick = () => setChapter(Number(el.dataset.c)); });
+$('#expand').onclick = () => { document.querySelectorAll('#list .card').forEach((d) => (d.open = true)); };
+$('#collapse').onclick = () => { document.querySelectorAll('#list .card').forEach((d) => (d.open = false)); };
+
+/* ---------- 自测 ---------- */
+let quizIdx = null, quizPool = [];
+
+function qStat() {
+  const known = Object.values(mem).filter((v) => v === 1).length;
+  $('#qstat').textContent = '已记住 ' + known + ' / ' + DATA.length;
+}
+function nextQuiz() {
+  const rows = visible();
+  const pool = rows.filter(({ i }) => mem[i] !== 1);
+  const use = pool.length ? pool : rows;
+  if (!use.length) { quizIdx = null; return; }
+  const pick = use[Math.floor(Math.random() * use.length)];
+  quizIdx = pick.i;
+  const e = DATA[quizIdx];
+  $('#qterm').textContent = e.t;
+  $('#qchapter').textContent = '第 ' + e.c + ' 章 · ' + CH[e.c] + (e.s === 'add' ? ' · 补充' : ' · 原文');
+  $('#qdef').textContent = e.d;
+  $('#qdef').classList.remove('on');
+  const imgBox = $('#qimg');
+  imgBox.classList.remove('on'); imgBox.removeAttribute('src');
+  if (e.img) { imgBox.src = 'gloss/' + e.img; }
+  $('#qnext').textContent = '看解释';
+  qStat();
+}
+function openQuiz() {
+  $('#mask').classList.add('on');
+  nextQuiz();
+  document.body.style.overflow = 'hidden';
+}
+function closeQuiz() { $('#mask').classList.remove('on'); document.body.style.overflow = ''; render(); }
+
+$('#quizBtn').onclick = openQuiz;
+$('#qclose').onclick = closeQuiz;
+$('#mask').addEventListener('click', (e) => { if (e.target.id === 'mask') closeQuiz(); });
+$('#qnext').onclick = () => {
+  if (!$('#qdef').classList.contains('on')) {
+    $('#qdef').classList.add('on');
+    if (DATA[quizIdx].img) $('#qimg').classList.add('on');
+    $('#qnext').textContent = '下一个';
+    return;
+  }
+  nextQuiz();
+};
+$('#qknow').onclick = () => { if (quizIdx != null) { mem[quizIdx] = 1; saveMem(); nextQuiz(); } };
+$('#qforget').onclick = () => { if (quizIdx != null) { mem[quizIdx] = 0; saveMem(); nextQuiz(); } };
+document.addEventListener('keydown', (e) => {
+  if (!$('#mask').classList.contains('on')) return;
+  if (e.key === 'Escape') closeQuiz();
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); $('#qnext').click(); }
+});
+
+render();
+qStat();
+
+</script>
+</body>
+</html>
