@@ -129,7 +129,7 @@
     dlgEl.innerHTML =
       '<div id="zzDlg" role="dialog" aria-modal="true">' +
       '<h3>输入账号</h3>' +
-      '<div class="zz-tip">和小程序共用同一个账号。没有密码，输入学号/昵称即可；账号不存在时找管理员开通。</div>' +
+      '<div class="zz-tip">和小程序共用同一个账号，无需强制输入学号/昵称；账号不存在时找管理员开通。</div>' +
       '<label for="zzName">账号</label>' +
       '<input id="zzName" autocomplete="username" spellcheck="false" placeholder="例如 lwz3851">' +
       '<div class="zz-err" id="zzErr"></div>' +
