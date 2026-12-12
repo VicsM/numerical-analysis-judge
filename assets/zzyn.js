@@ -311,7 +311,7 @@
   }
   function ready(){
     if (cfg.theme === 'auto') followSiteTheme();
-    boot(); try { window.dispatchEvent(new Event('zz:ready')); } catch (e) {} }
+    boot();  const fire = () => { try { window.dispatchEvent(new Event('zz:ready')); } catch (e) {} };  fire();  if (document.readyState === 'complete') setTimeout(fire, 0);  else window.addEventListener('load', () => setTimeout(fire, 0), { once: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
 })();
