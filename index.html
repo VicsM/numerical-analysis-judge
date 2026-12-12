@@ -444,7 +444,56 @@ body.hideans .q.revealed .exp{display:block}
   .card{box-shadow:none}
   .read-grid{grid-template-columns:1fr}
 }
+
+/* ============ 名词解释（并入本页的模式） ============ */
+#glossView{padding:6px 0 60px}
+#glossView .gl-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+#glossView .gl-search{flex:1;min-width:240px;position:relative}
+#glossView .gl-search input{
+  width:100%;padding:11px 14px 11px 38px;border:1px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--ink);font-size:14.5px;font-family:inherit;outline:none}
+#glossView .gl-search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#glossView .gl-search::before{content:"🔍";position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.7}
+#glossView .gl-btns{display:flex;gap:8px}
+#glossView .gl-btns button,#glossView .gl-chip{
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;
+  padding:7px 14px;font-size:13px;font-family:inherit;cursor:pointer;transition:.15s}
+#glossView .gl-btns button:hover,#glossView .gl-chip:hover{border-color:var(--accent);color:var(--accent)}
+#glossView .gl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#glossView .gl-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#glossView .gl-meta{color:var(--muted);font-size:12.5px;margin:2px 0 14px}
+#glossView .gl-h{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:15px;color:var(--ink)}
+#glossView .gl-h .no{
+  width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:8px;
+  background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;font-family:var(--sans)}
+#glossView .gl-h .cnt{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:400}
+#glossView details.gl-card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;
+  box-shadow:var(--shadow);overflow:hidden}
+#glossView details.gl-card>summary{
+  display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;
+  transition:background .15s}
+#glossView details.gl-card>summary::-webkit-details-marker{display:none}
+#glossView details.gl-card>summary:hover{background:var(--line-2)}
+#glossView .gl-i{color:var(--muted);font-size:12px;font-family:var(--mono,monospace);min-width:20px}
+#glossView .gl-t{font-size:16.5px;font-weight:600;color:var(--ink);flex:1}
+#glossView details[open] .gl-t{color:var(--accent)}
+#glossView .gl-tag{
+  flex:none;font-size:11.5px;padding:2px 8px;border-radius:999px;font-family:var(--sans);
+  border:1px solid transparent;font-style:normal}
+#glossView .gl-tag.orig{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+#glossView .gl-tag.add{background:var(--card);color:var(--warn);border-color:var(--warn)}
+#glossView .gl-def{padding:2px 18px 18px 50px;color:var(--ink-2);font-size:15px;line-height:1.95}
+#glossView .gl-def .m{font-size:1em}
+#glossView .gl-empty{color:var(--muted);padding:30px 0;text-align:center}
+@media (max-width:640px){
+  #glossView .gl-def{padding-left:18px}
+  #glossView .gl-h{margin-top:20px}
+}
+
 </style>
+<script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
+<script defer src="vendor/mathjax/tex-svg.js"></script>
 </head>
 <body>
 
@@ -458,8 +507,8 @@ body.hideans .q.revealed .exp{display:block}
     <div class="seg" id="seg">
       <button data-mode="read" class="on">阅读</button>
       <button data-mode="test">自测</button>
+      <button data-mode="gloss">名词</button>
     </div>
-    <a class="iconbtn glosslink" href="gloss.html">名词解释</a>
     <button class="iconbtn" id="ansToggle">隐藏答案</button>
     <button class="iconbtn ghost" id="themeBtn" title="切换深浅色">深色</button>
   </div>
@@ -549,6 +598,18 @@ body.hideans .q.revealed .exp{display:block}
       </div>
     </div>
   </section>
+<!--GLOSS-MERGED-->
+  <!-- ============ 名词解释模式 ============ -->
+  <section id="glossView" class="hidden">
+    <div class="gl-top">
+      <div class="gl-search"><input id="glq" type="search" placeholder="搜名词或解释，如 有效数字、样条、谱半径"></div>
+      <div class="gl-btns"><button id="glExpand">全部展开</button><button id="glCollapse">全部收起</button></div>
+    </div>
+    <div class="gl-chips" id="glChips"></div>
+    <div class="gl-meta" id="glMeta"></div>
+    <div id="glList"></div>
+  </section>
+
 
 </div>
 
@@ -941,6 +1002,10 @@ function setMode(m){
   segBtns.forEach(b=>b.classList.toggle("on",b.dataset.mode===m));
   readView.classList.toggle("hidden",m!=="read");
   testView.classList.toggle("hidden",m!=="test");
+  const gv=document.getElementById("glossView");
+  if(gv) gv.classList.toggle("hidden",m!=="gloss");
+  if(m==="gloss" && window.Gloss) Gloss.enter();
+  segBtns.forEach(b=>{ if(b.dataset.mode==="gloss") b.classList.toggle("on",m==="gloss"); });
   ansToggle.style.visibility=m==="read"?"visible":"hidden";
   if(m==="test") startTest(ordMode==="rand"?shuffled(allOrder()):allOrder());
   window.scrollTo({top:0,behavior:"instant"});
@@ -1264,6 +1329,81 @@ window.addEventListener("hashchange",()=>{
 window.addEventListener('zz:ready', ()=>{ if(window.ZZ){ ZZ.onLogin(jPull); try{ const r=ZZ.rec&&ZZ.rec(); if(r) jPull(r); }catch(e){} } jPaintBadge(); });
 if(window.ZZ){ ZZ.onLogin(jPull); try{ const r0=ZZ.rec&&ZZ.rec(); if(r0) jPull(r0); }catch(e){} }
 setTimeout(jPaintBadge, 0);
+
+/* ============ 名词解释（并入阅读/自测） ============ */
+(function(){
+  const DATA = [{"t":"数值分析","c":1,"s":"orig","d":"数值分析也称计算数学，研究用计算机求解数学问题的数值计算方法及其理论与软件实现。四个特点：①面向计算机，算法只含四则运算与逻辑运算，即 $\\{+,-,\\times,\\div\\}$；②有可靠的理论分析，保证收敛性与数值稳定性并分析误差；③有好的计算复杂性，时间复杂性与空间复杂性都要省；④有数值实验验证。"},{"t":"模型误差","c":1,"s":"orig","d":"数学模型与实际问题之间出现的误差。模型是对实际问题作抽象简化得到的，因而本身是近似的。"},{"t":"观测误差","c":1,"s":"orig","d":"数学模型中依据观测得到的物理量（温度、长度、电压等）所带的误差，由观测过程产生。"},{"t":"截断误差（方法误差）","c":1,"s":"orig","d":"数学模型无精确解时用数值方法求近似解，近似解与精确解之差称截断误差。例如用 $\\mathrm{e}^{x}\\approx 1+x+\\dfrac{x^{2}}{2!}$ 代替 $\\mathrm{e}^{x}$，余项即截断误差。"},{"t":"舍入误差","c":1,"s":"orig","d":"受计算机字长限制，原始数据在机器上表示产生误差，计算过程又不断产生新误差，这类误差称舍入误差。浮点数系 $F(\\beta,t,L,U)$ 中每个实数被舍入到 $t$ 位有效数字，相对误差不超过 $\\tfrac{1}{2}\\beta^{-t+1}$。"},{"t":"绝对误差与误差限","c":1,"s":"orig","d":"设 $x$ 为准确值，$x^{*}$ 为近似值，称 $e^{*}=x^{*}-x$ 为绝对误差；若 $|e^{*}|\\le \\varepsilon^{*}$，则 $\\varepsilon^{*}$ 为绝对误差限，工程上记作 $x=x^{*}\\pm\\varepsilon^{*}$。"},{"t":"相对误差与相对误差限","c":1,"s":"orig","d":"相对误差 $e_{r}^{*}=\\dfrac{e^{*}}{x}=\\dfrac{x^{*}-x}{x}$，实用中取 $e_{r}^{*}\\approx\\dfrac{x^{*}-x}{x^{*}}$；其绝对值上界 $\\varepsilon_{r}^{*}=\\dfrac{\\varepsilon^{*}}{|x^{*}|}$ 称相对误差限。相对误差无量纲，便于比较不同量级的误差。"},{"t":"有效数字","c":1,"s":"orig","d":"若近似值 $x^{*}$ 的误差限是某一位的半个单位，且该位到 $x^{*}$ 的第一位非零数字共有 $n$ 位，则称 $x^{*}$ 有 $n$ 位有效数字。写成 $x^{*}=\\pm 10^{m}\\left(a_{1}+a_{2}\\cdot 10^{-1}+\\cdots+a_{n}\\cdot 10^{-(n-1)}\\right)$，则 $|x-x^{*}|\\le \\tfrac{1}{2}\\cdot 10^{m-n+1}$。"},{"t":"算法的数值稳定性","c":1,"s":"orig","d":"输入数据有误差时，若计算过程中舍入误差不增长，称算法数值稳定；否则不稳定。初始数据误差在计算中传播使结果误差增长很快，就是数值不稳定。"},{"t":"病态问题与条件数","c":1,"s":"orig","d":"数值问题本身若输入有微小扰动就引起输出的相对误差很大，称病态问题。计算函数值问题的条件数 $C_{p}=\\left|\\dfrac{x\\,f'(x)}{f(x)}\\right|$；$C_{p}\\gg 1$ 时输入的小误差被放大成输出的很大误差。"},{"t":"避免误差危害的原则","c":1,"s":"orig","d":"①不用数值不稳定算法；②避免两相近数相减，防止有效数字损失；③避免用绝对值很小的数作除数；④注意运算次序、减少运算次数（如 $\\sum_{k=1}^{n}\\frac{1}{k}$ 从小到大加更准）。"},{"t":"插值函数与插值节点","c":2,"s":"orig","d":"已知 $f(x)$ 在节点 $a\\le x_{0}<x_{1}<\\cdots<x_{n}\\le b$ 上的值 $y_{i}=f(x_{i})$，若存在简单函数 $P(x)$ 使 $P(x_{i})=y_{i}\\ (i=0,1,\\dots,n)$，则称 $P(x)$ 为 $f(x)$ 的插值函数，$(x_{i},y_{i})$ 为插值节点，$f$ 为被插函数。"},{"t":"拉格朗日插值多项式","c":2,"s":"add","d":"取基函数 $l_{i}(x)=\\prod_{j\\ne i}\\dfrac{x-x_{j}}{x_{i}-x_{j}}$，则 $L_{n}(x)=\\sum_{i=0}^{n}y_{i}\\,l_{i}(x)$ 满足 $L_{n}(x_{i})=y_{i}$。插值余项 $R_{n}(x)=\\dfrac{f^{(n+1)}(\\xi)}{(n+1)!}\\prod_{i=0}^{n}(x-x_{i})$，$\\xi$ 在包含节点的区间内。"},{"t":"插值多项式的唯一性","c":2,"s":"add","d":"满足 $P(x_{i})=y_{i}$ 的次数不超过 $n$ 的多项式存在且唯一：设 $P,Q$ 都满足条件，则 $P-Q$ 有 $n+1$ 个零点但次数 $\\le n$，故 $P\\equiv Q$。"},{"t":"一阶均差（差商）","c":2,"s":"orig","d":"$f[x_{0},x_{k}]=\\dfrac{f(x_{k})-f(x_{0})}{x_{k}-x_{0}}$ 称为 $f$ 关于点 $x_{0},x_{k}$ 的一阶均差（差商）。"},{"t":"k 阶均差","c":2,"s":"orig","d":"$f[x_{0},x_{1},\\dots,x_{k}]=\\dfrac{f[x_{0},\\dots,x_{k-1}]-f[x_{1},\\dots,x_{k}]}{x_{0}-x_{k}}$ 称 $f$ 的 $k$ 阶均差；均差关于节点对称，且 $f[x_{0},\\dots,x_{k}]=\\dfrac{f^{(k)}(\\xi)}{k!}$。"},{"t":"牛顿插值多项式","c":2,"s":"add","d":"由均差表构造：$N_{n}(x)=f(x_{0})+f[x_{0},x_{1}](x-x_{0})+\\cdots+f[x_{0},\\dots,x_{n}]\\prod_{i=0}^{n-1}(x-x_{i})$，与拉格朗日插值多项式是同一个多项式。"},{"t":"龙格现象","c":2,"s":"add","d":"等距节点上高次插值在区间边缘剧烈振荡。以 $f(x)=\\dfrac{1}{1+x^{2}}$ 在 $[-5,5]$ 上取 $n+1$ 个等距节点为例，$n$ 增大时 $\\max|f-L_{n}|$ 反而增大、$\\to\\infty$，故实际少用高次等距插值。"},{"t":"埃尔米特插值多项式","c":2,"s":"orig","d":"不但要求节点上函数值相等，还要求对应导数值相等、甚至高阶导数相等，满足这种要求的插值多项式称埃尔米特插值多项式。例如 $H(x)$ 满足 $H(x_{i})=f(x_{i}),\\ H'(x_{i})=f'(x_{i})$，可写成 $H(x)=\\sum h_{i}(x)f(x_{i})+\\sum \\hat{h}_{i}(x)f'(x_{i})$。"},{"t":"三次样条插值函数","c":2,"s":"add","d":"在每个子区间 $[x_{i-1},x_{i}]$ 上是三次多项式，整体二阶连续可导：$S\\in C^{2}[a,b]$，$S(x_{i})=y_{i}$；再加两端点条件（自然边界 $S''(x_{0})=S''(x_{n})=0$、固定边界给定 $S'$、或周期边界）即唯一确定。"},{"t":"函数逼近问题","c":3,"s":"orig","d":"在区间 $[a,b]$ 上用简单函数逼近已知复杂函数：对给定的 $f\\in A$，在便于计算的函数类 $B$ 中求 $p\\in B$，使 $\\|f-p\\|$ 在某种度量意义下最小。"},{"t":"连续函数空间","c":3,"s":"orig","d":"函数类 $A$ 通常取区间 $[a,b]$ 上的连续函数，记 $C[a,b]$；在其上可定义范数 $\\|f\\|_{\\infty}=\\max_{a\\le x\\le b}|f(x)|$ 与内积，从而度量逼近误差。"},{"t":"p 范数与无穷范数","c":3,"s":"add","d":"对 $C[a,b]$：$\\|f\\|_{p}=\\left(\\int_{a}^{b}|f(x)|^{p}\\,\\mathrm{d}x\\right)^{1/p}$，$\\|f\\|_{\\infty}=\\max_{[a,b]}|f(x)|$；对向量 $x\\in\\mathbb{R}^{n}$：$\\|x\\|_{p}=\\left(\\sum_{i=1}^{n}|x_{i}|^{p}\\right)^{1/p}$。"},{"t":"内积与内积空间","c":3,"s":"add","d":"$(f,g)=\\int_{a}^{b}\\rho(x)f(x)g(x)\\,\\mathrm{d}x$ 满足对称性、线性、正定性 $(f,f)\\ge 0$（$f\\ne 0$ 时 $>0$），由此导出 $\\|f\\|=\\sqrt{(f,f)}$。"},{"t":"权函数","c":3,"s":"orig","d":"设 $[a,b]$ 上的非负函数 $\\rho(x)$ 满足：① $\\int_{a}^{b}x^{k}\\rho(x)\\,\\mathrm{d}x$ 存在且有限（$k=0,1,2,\\dots$）；② 对 $[a,b]$ 上非负连续函数 $g(x)$，若 $\\int_{a}^{b}g(x)\\rho(x)\\,\\mathrm{d}x=0$ 则 $g(x)\\equiv 0$。则称 $\\rho(x)$ 为 $[a,b]$ 上的权函数。"},{"t":"带权正交","c":3,"s":"orig","d":"若 $f,g\\in C[a,b]$，$\\rho(x)$ 为权函数，且 $(f,g)_{\\rho}=\\int_{a}^{b}\\rho(x)f(x)g(x)\\,\\mathrm{d}x=0$，则称 $f$ 与 $g$ 在 $[a,b]$ 上带权 $\\rho$ 正交。"},{"t":"正交函数族","c":3,"s":"orig","d":"若函数族 $\\varphi_{0},\\varphi_{1},\\dots$ 满足 $(\\varphi_{j},\\varphi_{k})=\\int_{a}^{b}\\rho(x)\\varphi_{j}(x)\\varphi_{k}(x)\\,\\mathrm{d}x=\\begin{cases}0,& j\\ne k\\\\ A_{k}>0,& j=k\\end{cases}$，则称其为 $[a,b]$ 上带权 $\\rho$ 的正交函数族。"},{"t":"勒让德多项式","c":3,"s":"add","d":"$P_{n}(x)=\\dfrac{1}{2^{n}n!}\\dfrac{\\mathrm{d}^{n}}{\\mathrm{d}x^{n}}\\left[(x^{2}-1)^{n}\\right]$ 在 $[-1,1]$ 上带权 $\\rho\\equiv 1$ 正交，$\\|P_{n}\\|^{2}=\\dfrac{2}{2n+1}$；首项系数为 $\\dfrac{(2n)!}{2^{n}(n!)^{2}}$。"},{"t":"切比雪夫多项式","c":3,"s":"add","d":"$T_{n}(x)=\\cos(n\\arccos x)$ 在 $[-1,1]$ 上带权 $\\rho(x)=\\dfrac{1}{\\sqrt{1-x^{2}}}$ 正交；$T_{n}$ 是首项系数 $2^{n-1}$ 的多项式中 $\\max_{[-1,1]}|T_{n}|=1$ 最小者，用于最佳一致逼近。"},{"t":"最佳一致逼近多项式","c":3,"s":"add","d":"在 $H_{n}$ 中求 $P_{n}^{*}$ 使 $\\|f-P_{n}^{*}\\|_{\\infty}=\\min_{P\\in H_{n}}\\max_{a\\le x\\le b}|f(x)-P(x)|$。由切比雪夫定理：误差在 $n+2$ 个点交替取 $\\pm\\|f-P_{n}^{*}\\|_{\\infty}$（等振荡）。"},{"t":"最佳平方逼近","c":3,"s":"add","d":"取 $\\Phi=\\mathrm{span}\\{\\varphi_{0},\\dots,\\varphi_{n}\\}$，使 $\\|f-S^{*}\\|_{2}^{2}=\\min_{S\\in\\Phi}\\int_{a}^{b}\\rho(x)\\left[f(x)-S(x)\\right]^{2}\\mathrm{d}x$。系数由法方程 $\\sum_{j=0}^{n}(\\varphi_{j},\\varphi_{k})a_{j}=(f,\\varphi_{k})$ 解出；取正交族时法方程对角化，$a_{k}=\\dfrac{(f,\\varphi_{k})}{(\\varphi_{k},\\varphi_{k})}$。"},{"t":"最小二乘拟合","c":3,"s":"add","d":"数据 $(x_{i},y_{i})$ 多于待定系数时求 $\\min\\sum_{i=1}^{m}\\left[y_{i}-\\sum_{j=0}^{n}a_{j}\\varphi_{j}(x_{i})\\right]^{2}$，法方程为 $\\Phi^{\\mathsf{T}}\\Phi a=\\Phi^{\\mathsf{T}}y$，其中 $\\Phi_{ij}=\\varphi_{j}(x_{i})$。"},{"t":"离散傅里叶变换（DFT）","c":3,"s":"add","d":"$X_{k}=\\sum_{n=0}^{N-1}x_{n}\\,\\mathrm{e}^{-\\mathrm{i}2\\pi nk/N}$，$k=0,1,\\dots,N-1$；反变换 $x_{n}=\\dfrac{1}{N}\\sum_{k=0}^{N-1}X_{k}\\mathrm{e}^{\\mathrm{i}2\\pi nk/N}$。直接计算需 $O(N^{2})$ 次运算。"},{"t":"快速傅里叶变换（FFT）","c":3,"s":"add","d":"利用 $\\mathrm{e}^{-\\mathrm{i}2\\pi nk/N}$ 的周期性与对称性作分治：$N=2^{m}$ 时 $X_{k}=G_{k}+\\omega_{N}^{k}H_{k}$，$X_{k+N/2}=G_{k}-\\omega_{N}^{k}H_{k}$（$\\omega_{N}=\\mathrm{e}^{-\\mathrm{i}2\\pi/N}$），运算量降为 $O(N\\log_{2}N)$。"},{"t":"求积公式与代数精度","c":4,"s":"orig","d":"若求积公式 $\\int_{a}^{b}f(x)\\,\\mathrm{d}x\\approx\\sum_{k=0}^{n}A_{k}f(x_{k})$ 对次数不超过 $m$ 的多项式均精确成立，但对 $m+1$ 次多项式不精确成立，则称它具有 $m$ 次代数精度。等价于对 $f=1,x,x^{2},\\dots,x^{m}$ 精确成立。"},{"t":"插值型求积公式","c":4,"s":"add","d":"用 $L_{n}(x)$ 代替 $f$ 积分得 $\\sum_{k=0}^{n}A_{k}f(x_{k})$，其中 $A_{k}=\\int_{a}^{b}l_{k}(x)\\,\\mathrm{d}x$，称为插值型求积公式；其代数精度至少为 $n$。"},{"t":"牛顿-科茨公式","c":4,"s":"add","d":"等距节点 $x_{k}=a+k h,\\ h=\\dfrac{b-a}{n}$ 的插值型求积公式：$A_{k}=(b-a)C_{k}^{(n)}$，$C_{k}^{(n)}$ 为科茨系数。$n=1$ 是梯形公式 $\\dfrac{b-a}{2}\\left[f(a)+f(b)\\right]$，$n=2$ 是辛普森公式 $\\dfrac{b-a}{6}\\left[f(a)+4f\\left(\\dfrac{a+b}{2}\\right)+f(b)\\right]$。"},{"t":"高斯型求积公式","c":4,"s":"add","d":"节点与系数都待定时，$n+1$ 个节点最多可达 $2n+1$ 次代数精度；此时节点是 $[a,b]$ 上带权 $\\rho$ 的 $n+1$ 次正交多项式的零点。$[-1,1]$ 上两点高斯公式：$\\int_{-1}^{1}f\\,\\mathrm{d}x\\approx f\\left(-\\tfrac{1}{\\sqrt{3}}\\right)+f\\left(\\tfrac{1}{\\sqrt{3}}\\right)$。"},{"t":"龙贝格积分","c":4,"s":"add","d":"对梯形值作理查森外推：$T_{0}^{(k)}$ 为 $2^{k}$ 等分梯形值，$T_{m}^{(k)}=\\dfrac{4^{m}T_{m-1}^{(k+1)}-T_{m-1}^{(k)}}{4^{m}-1}$，$T_{0}^{(0)},T_{1}^{(0)},\\dots$ 分别等价于逐次提高 2 阶的公式（辛普森、柯特斯…），直到 $|T_{m}^{(m)}-T_{m-1}^{(m-1)}|<\\varepsilon$。"},{"t":"求积公式的稳定性","c":4,"s":"add","d":"若系数 $A_{k}>0\\ (k=0,\\dots,n)$，则舍入误差不被放大，公式稳定；牛顿-科茨公式在 $n\\ge 8$ 时出现负系数，故实际只用低阶（$n\\le 4$）。"},{"t":"高斯消去法与主元","c":5,"s":"add","d":"用初等行变换把 $Ax=b$ 化成上三角再回代。若 $a_{kk}^{(k)}=0$（或很小），须换行，取列主元 $\\max_{i\\ge k}|a_{ik}^{(k)}|$；顺序消去能进行的充要条件是各阶顺序主子式 $D_{k}\\ne 0$。"},{"t":"杜利特尔（Doolittle）分解","c":5,"s":"add","d":"$A=LU$，$L$ 单位下三角、$U$ 上三角；由 $a_{ij}=\\sum_{k=1}^{\\min(i,j)}l_{ik}u_{kj}$ 逐行逐列算出。解 $Ax=b$ 化为解 $Ly=b$ 与 $Ux=y$ 两个三角形方程组，$O(n^{3}/3)$ 次运算。"},{"t":"平方根法与追赶法","c":5,"s":"add","d":"$A$ 对称正定时 $A=LL^{\\mathsf{T}}$（$L$ 下三角，$l_{ii}>0$）称平方根法（Cholesky）；三对角方程组用追赶法（$A=LU$ 为两个二对角阵），运算量 $O(n)$。"},{"t":"向量范数","c":5,"s":"orig","d":"对任意 $x\\in\\mathbb{R}^{n}$，若 $\\|x\\|$ 满足：① $\\|x\\|\\ge 0$，$\\|x\\|=0\\Leftrightarrow x=0$；② $\\|\\alpha x\\|=|\\alpha|\\,\\|x\\|$；③ $\\|x+y\\|\\le\\|x\\|+\\|y\\|$，则称 $\\|\\cdot\\|$ 为向量范数。常用 $\\|x\\|_{1},\\|x\\|_{2},\\|x\\|_{\\infty}$。"},{"t":"矩阵范数","c":5,"s":"orig","d":"矩阵 $A\\in\\mathbb{R}^{n\\times n}$ 的非负实值函数 $\\|A\\|$ 满足：① 正定；② $\\|cA\\|=|c|\\,\\|A\\|$；③ $\\|A+B\\|\\le\\|A\\|+\\|B\\|$；④ $\\|AB\\|\\le\\|A\\|\\,\\|B\\|$（相容性）。"},{"t":"算子范数","c":5,"s":"orig","d":"由向量范数诱导的矩阵范数：$\\|A\\|_{p}=\\max_{x\\ne 0}\\dfrac{\\|Ax\\|_{p}}{\\|x\\|_{p}}$。常用 $\\|A\\|_{1}=\\max_{j}\\sum_{i}|a_{ij}|$，$\\|A\\|_{\\infty}=\\max_{i}\\sum_{j}|a_{ij}|$，$\\|A\\|_{2}=\\sqrt{\\lambda_{\\max}(A^{\\mathsf{T}}A)}$。"},{"t":"谱半径","c":5,"s":"add","d":"设 $\\lambda_{i}$ 为 $A$ 的特征值，称 $\\rho(A)=\\max_{i}|\\lambda_{i}|$ 为谱半径。对任意相容范数有 $\\rho(A)\\le\\|A\\|$；$\\lim_{k\\to\\infty}A^{k}=0$ 的充要条件是 $\\rho(A)<1$。"},{"t":"条件数与病态方程组","c":5,"s":"add","d":"$\\mathrm{cond}(A)=\\|A\\|\\,\\|A^{-1}\\|$，反映解对 $b$ 的敏感度：$\\dfrac{\\|\\delta x\\|}{\\|x\\|}\\le \\mathrm{cond}(A)\\dfrac{\\|\\delta b\\|}{\\|b\\|}$。$\\mathrm{cond}(A)\\gg 1$ 时方程组病态；$\\mathrm{cond}_{2}(A)=\\dfrac{\\sigma_{\\max}}{\\sigma_{\\min}}$，正交阵条件数为 1。"},{"t":"迭代法的收敛性","c":6,"s":"add","d":"把 $Ax=b$ 写成 $x=Bx+f$，迭代 $x^{(k+1)}=Bx^{(k)}+f$ 对任意初值收敛的充要条件是 $\\rho(B)<1$；有估计 $\\|x^{(k)}-x^{*}\\|\\le\\dfrac{\\|B\\|^{k}}{1-\\|B\\|}\\|x^{(1)}-x^{(0)}\\|$。"},{"t":"雅可比迭代法","c":6,"s":"add","d":"$A=D-L-U$（$D$ 对角、$L,U$ 严格下/上三角），$B_{J}=D^{-1}(L+U)$，分量形式 $x_{i}^{(k+1)}=\\dfrac{1}{a_{ii}}\\left(b_{i}-\\sum_{j\\ne i}a_{ij}x_{j}^{(k)}\\right)$。"},{"t":"高斯-塞德尔迭代法","c":6,"s":"add","d":"$B_{G}=(D-L)^{-1}U$，分量形式 $x_{i}^{(k+1)}=\\dfrac{1}{a_{ii}}\\left(b_{i}-\\sum_{j<i}a_{ij}x_{j}^{(k+1)}-\\sum_{j>i}a_{ij}x_{j}^{(k)}\\right)$，即用已更新的分量。$A$ 对称正定或严格对角占优时收敛。"},{"t":"SOR 迭代法（逐次超松弛）","c":6,"s":"add","d":"$x^{(k+1)}=(D-\\omega L)^{-1}\\left[(1-\\omega)D+\\omega U\\right]x^{(k)}+\\omega(D-\\omega L)^{-1}b$，$\\omega=1$ 即高斯-塞德尔。$A$ 对称正定时收敛的充要条件是 $0<\\omega<2$。"},{"t":"对角占优矩阵","c":6,"s":"add","d":"若 $|a_{ii}|>\\sum_{j\\ne i}|a_{ij}|\\ (i=1,\\dots,n)$ 称严格对角占优，此时 $A$ 非奇异且雅可比、高斯-塞德尔迭代均收敛；若 $\\ge$ 且不可约则称不可约对角占优，结论同样成立。"},{"t":"二分法","c":7,"s":"add","d":"$f\\in C[a,b]$ 且 $f(a)f(b)<0$，取中点 $x_{k}=\\dfrac{a_{k}+b_{k}}{2}$，据符号缩小区间；误差 $|x_{k}-x^{*}|\\le\\dfrac{b-a}{2^{k+1}}$，收敛慢但必收敛，且只能求单根。"},{"t":"不动点迭代法","c":7,"s":"orig","d":"把 $f(x)=0$ 改写成等价形式 $x=\\varphi(x)$，若 $x^{*}=\\varphi(x^{*})$ 则 $x^{*}$ 为不动点，迭代 $x_{k+1}=\\varphi(x_{k})$ 称不动点迭代（简单迭代法）。"},{"t":"局部收敛性与收敛阶","c":7,"s":"orig","d":"设 $x^{*}$ 为 $\\varphi$ 的不动点，若存在邻域 $|x-x^{*}|\\le\\delta$，对任意初值 $x_{0}$ 该邻域内迭代序列都收敛到 $x^{*}$，称迭代局部收敛；$|\\varphi'(x^{*})|<1$ 是局部收敛的充分条件。若 $\\lim_{k\\to\\infty}\\dfrac{|e_{k+1}|}{|e_{k}|^{p}}=C\\ne 0$，称 $p$ 阶收敛，$p=1$ 为线性收敛。"},{"t":"牛顿迭代法","c":7,"s":"add","d":"$x_{k+1}=x_{k}-\\dfrac{f(x_{k})}{f'(x_{k})}$，在单根附近平方收敛（$p=2$），$e_{k+1}\\approx\\dfrac{f''(x^{*})}{2f'(x^{*})}e_{k}^{2}$；重根时降为线性收敛，可改用 $x_{k+1}=x_{k}-m\\dfrac{f(x_{k})}{f'(x_{k})}$。"},{"t":"弦截法","c":7,"s":"add","d":"用差商代替导数：$x_{k+1}=x_{k}-\\dfrac{f(x_{k})\\,(x_{k}-x_{k-1})}{f(x_{k})-f(x_{k-1})}$，需两个初值，收敛阶 $p=\\dfrac{1+\\sqrt{5}}{2}\\approx 1.618$。"},{"t":"收敛阶与加速","c":7,"s":"add","d":"线性收敛可用埃特金（Aitken）加速：$\\hat{x}_{k}=x_{k}-\\dfrac{(x_{k+1}-x_{k})^{2}}{x_{k+2}-2x_{k+1}+x_{k}}$，把线性收敛序列加速为二阶。"},{"t":"欧拉法与改进欧拉法","c":8,"s":"add","d":"对 $y'=f(x,y),\\ y(x_{0})=y_{0}$：显式欧拉 $y_{k+1}=y_{k}+h f(x_{k},y_{k})$（一阶）；改进欧拉（预测-校正）$\\bar{y}_{k+1}=y_{k}+h f(x_{k},y_{k})$，$y_{k+1}=y_{k}+\\dfrac{h}{2}\\left[f(x_{k},y_{k})+f(x_{k+1},\\bar{y}_{k+1})\\right]$（二阶）。"},{"t":"局部截断误差与阶","c":8,"s":"add","d":"假设 $y_{k}=y(x_{k})$ 时 $y(x_{k+1})-y_{k+1}=O(h^{p+1})$，则称方法为 $p$ 阶；整体误差 $y(x_{k})-y_{k}=O(h^{p})$。显式欧拉一阶、改进欧拉二阶。"},{"t":"龙格-库塔法","c":8,"s":"add","d":"用若干斜率的线性组合逼近泰勒展开。经典四阶 RK：$k_{1}=f(x_{k},y_{k})$，$k_{2}=f\\left(x_{k}+\\tfrac{h}{2},y_{k}+\\tfrac{h}{2}k_{1}\\right)$，$k_{3}=f\\left(x_{k}+\\tfrac{h}{2},y_{k}+\\tfrac{h}{2}k_{2}\\right)$，$k_{4}=f(x_{k}+h,y_{k}+hk_{3})$，$y_{k+1}=y_{k}+\\dfrac{h}{6}(k_{1}+2k_{2}+2k_{3}+k_{4})$。"},{"t":"单步法与多步法","c":8,"s":"add","d":"单步法只用 $y_{k}$ 推 $y_{k+1}$（如 RK，可自启动、变步长方便）；多步法用前若干步（如亚当姆斯法），同阶下每步只需一次函数求值，但需另外的启动值。"},{"t":"收敛性与稳定性","c":8,"s":"add","d":"收敛性指 $h\\to 0$ 时数值解趋于真解（单步法需相容性 $\\sum b_{i}=1$）；绝对稳定性考察试验方程 $y'=\\lambda y$（$\\mathrm{Re}\\,\\lambda<0$）下 $|y_{k+1}|\\le|y_{k}|$ 的条件，例如显式欧拉要求 $|1+h\\lambda|\\le 1$。刚性方程需 A-稳定方法（如隐式欧拉、梯形法）。"},{"t":"幂法与反幂法","c":9,"s":"add","d":"幂法：任取 $v_{0}$，迭代 $v_{k+1}=Av_{k}$，则 $\\dfrac{(Av_{k})_{i}}{(v_{k})_{i}}\\to\\lambda_{1}$（主特征值），$v_{k}$ 方向趋于主特征向量，收敛比 $\\left|\\lambda_{2}/\\lambda_{1}\\right|$。反幂法用 $A^{-1}$ 求模最小特征值，结合平移 $A-\\sigma I$ 可求指定特征值。"},{"t":"瑞利商","c":9,"s":"add","d":"$R(v)=\\dfrac{v^{\\mathsf{T}}Av}{v^{\\mathsf{T}}v}$，对实对称阵 $A$ 有 $\\lambda_{\\min}\\le R(v)\\le\\lambda_{\\max}$；$v$ 接近特征向量时 $R(v)$ 是三阶精度的特征值近似。"},{"t":"QR 方法","c":9,"s":"add","d":"令 $A_{1}=A$，作 QR 分解 $A_{k}=Q_{k}R_{k}$，再令 $A_{k+1}=R_{k}Q_{k}$；则 $A_{k}$ 收敛到上三角（特征值在 diagonal），对称阵收敛到对角阵。用原点平移 $A_{k}-\\sigma_{k}I$ 加速。"},{"t":"豪斯霍尔德变换与吉文斯变换","c":9,"s":"add","d":"初等反射阵 $H=I-2\\dfrac{uu^{\\mathsf{T}}}{u^{\\mathsf{T}}u}$ 对称正交，可把向量某段化为零（用于化 Hessenberg 形/三对角形）；吉文斯变换是平面旋转，逐个消元。先把 $A$ 化为 Hessenberg（对称阵化为三对角）再 QR，可大幅省算。"}];
+  const NAMES = {"1": "误差、病态性与算法稳定性", "2": "插值法", "3": "函数逼近与快速傅里叶变换", "4": "数值积分", "5": "线性方程组的直接解法", "6": "线性方程组的迭代解法", "7": "非线性方程（组）求根", "8": "常微分方程初值问题的数值解法", "9": "矩阵特征值计算"};
+  const box = document.getElementById('glossView');
+  if (!box || !DATA.length) return;
+
+  const listEl = box.querySelector('#glList');
+  const chipsEl = box.querySelector('#glChips');
+  const metaEl = box.querySelector('#glMeta');
+  const qEl = box.querySelector('#glq');
+  let chap = 0, q = '', rendered = false;
+
+  /* 章节 chip：全部 + 1..9 */
+  const chaps = [...new Set(DATA.map(e => e.c))].sort((a,b)=>a-b);
+  chipsEl.innerHTML = '<button class="gl-chip on" data-c="0">全部</button>' +
+    chaps.map(c => `<button class="gl-chip" data-c="${c}">${c}. ${NAMES[c]||''}</button>`).join('');
+
+  function plain(s){ return s.replace(/\$[^$]*\$/g,'').replace(/\s+/g,''); }
+
+  function render(){
+    const rows = DATA.map((e,i)=>({e,i}))
+      .filter(({e}) => (!chap || e.c===chap) &&
+        (!q || (e.t+plain(e.d)).toLowerCase().includes(q.toLowerCase())));
+    metaEl.textContent = rows.length + ' / ' + DATA.length + ' 条';
+    if (!rows.length){ listEl.innerHTML = '<div class="gl-empty">没有匹配的名词。</div>'; return; }
+    let html = '', lastC = -1;
+    rows.forEach(({e}) => {
+      if (e.c !== lastC){
+        lastC = e.c;
+        html += `<h3 class="gl-h"><span class="no">${e.c}</span>${NAMES[e.c]||''}<span class="cnt">${DATA.filter(x=>x.c===e.c).length} 条</span></h3>`;
+      }
+      const idx = DATA.indexOf(e)+1;
+      html += `<details class="gl-card" data-i="${idx}">
+        <summary><span class="gl-i">${String(idx).padStart(2,'0')}</span>
+        <span class="gl-t">${e.t}</span>
+        <em class="gl-tag ${e.s==='add'?'add':'orig'}">${e.s==='add'?'补充':'原文'}</em></summary>
+        <div class="gl-def">${e.d}</div></details>`;
+    });
+    listEl.innerHTML = html;
+    typeset();
+  }
+
+  function typeset(){
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise([listEl]).catch(()=>{});
+    }
+  }
+
+  chipsEl.addEventListener('click', (ev)=>{
+    const b = ev.target.closest('.gl-chip'); if (!b) return;
+    chap = Number(b.dataset.c)||0;
+    chipsEl.querySelectorAll('.gl-chip').forEach(x=>x.classList.toggle('on', x===b));
+    render();
+  });
+  qEl.addEventListener('input', ()=>{ q = qEl.value.trim(); render(); });
+  box.querySelector('#glExpand').addEventListener('click', ()=>{
+    listEl.querySelectorAll('details.gl-card').forEach(d=>d.open=true);
+  });
+  box.querySelector('#glCollapse').addEventListener('click', ()=>{
+    listEl.querySelectorAll('details.gl-card').forEach(d=>d.open=false);
+  });
+
+  /* 供 setMode 调用：首次进入才渲染 */
+
+  /* 顶栏「名词解释」按钮 → 切到名词模式 */
+  const gb = document.getElementById('glossBtn');
+  if (gb) gb.onclick = () => {
+    const b = document.querySelector('#seg button[data-mode="gloss"]');
+    if (b) b.click();
+  };
+  window.Gloss = { enter(){ if (!rendered){ rendered = true; render(); } else { typeset(); } } };
+})();
+
 </script>
 </body>
 </html>
