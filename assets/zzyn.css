@@ -1,0 +1,184 @@
+/* ============================================================
+   zzyn 站点统一外壳（2026-12）
+   1) 统一配色/字体/圆角：覆盖各站自己的变量名，不动各自的布局规则
+   2) 统一顶栏：站点名 + 账号 + 返回导航
+   3) 账号对话框：输入账号 → who 校验 → 本地缓存优先，云端合并
+   ============================================================ */
+
+/* ---- 1. 统一色板（各站变量名不同，这里一次性对齐） ---- */
+:root{
+  --zz-bg:#f6f4ef;
+  --zz-card:#ffffff;
+  --zz-ink:#1a1a1e;
+  --zz-ink2:#4a4a55;
+  --zz-ink3:#8a8a96;
+  --zz-line:#e5e0d4;
+  --zz-line2:#efece3;
+  --zz-acc:#3557d6;
+  --zz-acc-bg:#eef1fd;
+  --zz-ok:#1b7f4b;
+  --zz-ok-bg:#e9f7ef;
+  --zz-no:#c92a2a;
+  --zz-no-bg:#fdecec;
+  --zz-r:12px;
+  --zz-bar:48px;
+}
+/* 深色站（导航、播放器）：只换色板，不碰各站自己的背景 */
+html[data-zz-theme="dark"]{
+  --zz-bg:#0b0f15; --zz-card:#131922; --zz-ink:#e9eef7; --zz-ink2:#b9c2d0; --zz-ink3:#8b95a5;
+  --zz-line:#222c3a; --zz-line2:#1b232f;--zz-input:#0f141d; --zz-acc:#8fb3ff; --zz-acc-bg:#16233c;
+  --zz-ok:#5fd39a; --zz-ok-bg:#11291f; --zz-no:#ff8a8a; --zz-no-bg:#2a1414;
+}
+/* 浅色站才强制背景/文字色；深色站沿用站点自身 */
+html[data-zz-theme="light"] body{background:var(--zz-bg); color:var(--zz-ink)}
+
+/* quiz/vocab 一套变量名 */
+html[data-zz-tokens="on"] body{
+  --ink:var(--zz-ink); --ink2:var(--zz-ink2); --ink3:var(--zz-ink3);
+  --bg:var(--zz-bg); --card:var(--zz-card);
+  --line:var(--zz-line); --line2:var(--zz-line2);
+  --acc:var(--zz-acc); --acc-bg:var(--zz-acc-bg);
+  --ok:var(--zz-ok); --ok-bg:var(--zz-ok-bg); --no:var(--zz-no); --no-bg:var(--zz-no-bg);
+  --r:var(--zz-r);
+}
+/* 判断题站一套变量名 */
+html[data-zz-tokens="on"] body{
+  --accent:var(--zz-acc); --accent-soft:var(--zz-acc-bg);
+  --muted:var(--zz-ink3);
+  --bad:var(--zz-no); --bad-soft:var(--zz-no-bg); --good:var(--zz-ok);
+}
+/* 作业题库一套变量名 */
+html[data-zz-tokens="on"] body{
+  --soft:var(--zz-ink2);
+  --accent2:#7a2f2f; --green:var(--zz-ok); --green-bg:var(--zz-ok-bg);
+  --red:var(--zz-no); --muted:var(--zz-ink3);
+}
+
+/* ---- 2. 顶栏 ---- */
+#zzBar{
+  position:relative; z-index:60;
+  display:flex; align-items:center; gap:10px;
+  height:var(--zz-bar); padding:0 16px;
+  background:var(--zz-card);
+  border-bottom:1px solid var(--zz-line);
+  font:500 13px/1 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  color:var(--zz-ink);
+}
+#zzBar.zz-dark{
+  background:#0e1420; border-bottom-color:#20293a; color:#e9eef7;
+}
+#zzBar .zz-brand{
+  display:flex; align-items:baseline; gap:8px; min-width:0;
+  font-family:"Source Han Serif SC","Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+}
+#zzBar .zz-brand b{font-size:14.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap}
+#zzBar .zz-brand span{font-size:11.5px; color:var(--zz-ink3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#zzBar.zz-dark .zz-brand span{color:#93a2ba}
+#zzBar .zz-sp{flex:1}
+#zzBar .zz-btn{
+  appearance:none; cursor:pointer; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px;
+  height:30px; padding:0 12px; border-radius:999px;
+  border:1px solid var(--zz-line); background:var(--zz-card);
+  color:var(--zz-ink2); font:inherit; font-size:12.5px;
+  transition:border-color .15s, color .15s, background .15s;
+}
+#zzBar .zz-btn:hover{border-color:var(--zz-acc); color:var(--zz-acc)}
+#zzBar .zz-btn.zz-primary{background:var(--zz-acc); border-color:var(--zz-acc); color:#fff}
+#zzBar .zz-btn.zz-primary:hover{filter:brightness(1.06); color:#fff}
+#zzBar.zz-dark .zz-btn{background:#16203a; border-color:#26334c; color:#cfd9ea}
+#zzBar.zz-dark .zz-btn:hover{border-color:#4b6aa8; color:#fff}
+#zzBar .zz-user{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--zz-ink2)}
+#zzBar.zz-dark .zz-user{color:#c8d4e6}
+#zzBar .zz-user b{font-weight:600; color:var(--zz-acc)}
+#zzBar.zz-dark .zz-user b{color:#8fb0ff}
+#zzBar .zz-av{
+  width:22px; height:22px; border-radius:50%; object-fit:cover;
+  border:1px solid rgba(0,0,0,.08);
+}
+#zzBar.zz-dark .zz-av{border-color:rgba(255,255,255,.16)}
+
+/* 浮动小药丸（播放器这种满屏布局用） */
+#zzChip{
+  position:fixed; top:10px; right:12px; z-index:2147483000;
+  display:flex; align-items:center; gap:6px;
+  padding:5px 6px 5px 10px; border-radius:999px;
+  background:rgba(14,20,32,.72); border:1px solid rgba(255,255,255,.14);
+  color:#e9eef7; backdrop-filter:blur(8px);
+  font:500 12px/1 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+#zzChip b{color:#9cbcff; font-weight:600}
+#zzChip .zz-btn{height:24px; padding:0 10px; font-size:11.5px;
+  background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.16); color:#e9eef7}
+#zzChip .zz-btn:hover{border-color:#8fb0ff; color:#fff}
+
+/* ---- 3. 对话框 ---- */
+#zzMask{
+  position:fixed; inset:0; z-index:2147483001; display:none;
+  background:rgba(12,16,24,.5); backdrop-filter:blur(3px);
+  align-items:center; justify-content:center; padding:20px;
+}
+#zzMask.on{display:flex}
+#zzDlg{
+  width:min(400px,100%); background:var(--zz-card); color:var(--zz-ink);
+  border:1px solid var(--zz-line); border-radius:16px;
+  box-shadow:0 24px 70px rgba(15,20,35,.28);
+  padding:20px 20px 16px;
+  font:400 13.5px/1.65 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+#zzDlg h3{
+  margin:0 0 4px; font-size:17px; font-weight:700;
+  font-family:"Source Han Serif SC","Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+}
+#zzDlg .zz-tip{color:var(--zz-ink3); font-size:12.5px; margin-bottom:14px}
+#zzDlg label{display:block; font-size:12px; color:var(--zz-ink2); margin-bottom:6px}
+#zzDlg input{
+  width:100%; box-sizing:border-box; height:42px; padding:0 12px;
+  border:1px solid var(--zz-line); border-radius:10px; background:var(--zz-input,#fff);
+  color:var(--zz-ink); font:inherit; font-size:14.5px; outline:none;
+}
+#zzDlg input:focus{border-color:var(--zz-acc); box-shadow:0 0 0 3px var(--zz-acc-bg)}
+#zzDlg .zz-err{min-height:18px; margin:8px 0 2px; font-size:12.5px; color:var(--zz-no)}
+#zzDlg .zz-row{display:flex; gap:8px; margin-top:6px}
+#zzDlg .zz-row button{
+  flex:1; height:38px; border-radius:10px; cursor:pointer; font:inherit; font-weight:600;
+  border:1px solid var(--zz-line); background:#fff; color:var(--zz-ink2);
+}
+#zzDlg .zz-row button.zz-primary{background:var(--zz-acc); border-color:var(--zz-acc); color:#fff}
+#zzDlg .zz-row button:disabled{opacity:.6; cursor:default}
+#zzDlg .zz-foot{margin-top:10px; font-size:11.5px; color:var(--zz-ink3); line-height:1.7}
+
+/* 深色页面（播放器）下的对话框保持浅色，避免刺眼 */
+@media (prefers-color-scheme:dark){
+  #zzDlg{background:#111826; color:#e9eef7; border-color:#243049}
+  #zzDlg .zz-tip,#zzDlg .zz-foot{color:#8b9ab1}
+  #zzDlg label{color:#c3cee0}
+  #zzDlg input{background:#0d1420; border-color:#243049; color:#e9eef7}
+  #zzDlg .zz-row button{background:#16203a; border-color:#26334c; color:#cfd9ea}
+  #zzDlg .zz-row button.zz-primary{background:#3557d6; border-color:#3557d6; color:#fff}
+}
+
+@media (max-width:760px){
+  #zzBar{height:auto; min-height:46px; padding:8px 12px; flex-wrap:wrap; gap:8px}
+  #zzBar .zz-brand span{display:none}
+  #zzBar .zz-brand b{font-size:13.5px}
+  #zzBar .zz-btn{height:28px; padding:0 10px; font-size:12px}
+  #zzBar .zz-user{font-size:12px}
+}
+
+/* 页面自己用 filter:invert 做深色时（quiz.html），外壳再翻一次抵消，保持设计里的观感 */
+html.zz-invert #zzBar,
+html.zz-invert #zzChip,
+html.zz-invert #zzDlg,
+html.zz-invert #zzMask,
+html.zz-invert #zzToast{ filter:invert(1) hue-rotate(180deg) }
+/* 反色站（quiz）里登录框走深色，二次反色后仍是深色，和页面一致 */
+html.zz-invert #zzDlg{ background:#0f141d; color:#e9eef7; border-color:#222c3a }
+html.zz-invert #zzDlg h3{ color:#fff }
+html.zz-invert #zzDlg .zz-tip,
+html.zz-invert #zzDlg .zz-foot{ color:#8b95a5 }
+html.zz-invert #zzDlg label{ color:#b9c2d0 }
+html.zz-invert #zzDlg input{ background:#141b26; color:#e9eef7; border-color:#222c3a }
+html.zz-invert #zzDlg .zz-row button{ background:#141b26; color:#e9eef7; border-color:#222c3a }
+html.zz-invert #zzDlg .zz-row button.zz-primary{ background:#8fb3ff; color:#0b0f15; border-color:#8fb3ff; font-weight:700 }
+html.zz-invert #zzDlg .zz-err{ color:#ff8a8a }
