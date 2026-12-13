@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  const EP = 'https://cloud1-d9gqp7jb09d6e9a10-1539617958.ap-shanghai.app.tcloudbase.com/admin';
+  const EP = 'https://chichiyannei-d5g8iktfm3f546072-1258506141.ap-guangzhou.app.tcloudbase.com/admin';
   const TOKEN = 'zzyn-web-2026-9b4e2d';
   const K_USER = 'zzyn.user';
   const K_REC = n => 'rec_' + n;
