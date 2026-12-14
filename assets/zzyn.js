@@ -153,7 +153,7 @@
       '<h3>输入账号</h3>' +
       '<div class="zz-tip">和小程序共用同一个账号，无需强制输入学号/昵称；账号不存在时找管理员开通。</div>' +
       '<label for="zzName">账号</label>' +
-      '<input id="zzName" autocomplete="username" spellcheck="false" placeholder="例如 lwz3851">' +
+      '<input id="zzName" autocomplete="username" spellcheck="false" placeholder="输入学号或昵称">' +
       '<div class="zz-err" id="zzErr"></div>' +
       '<div class="zz-row"><button id="zzCancel">取消</button><button id="zzGo" class="zz-primary">进入</button></div>' +
       '<div class="zz-foot">登录后会同步你在这几个站点上的做题记录；连不上时先离线做，记录留在本机。</div>' +
