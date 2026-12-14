@@ -118,6 +118,7 @@
   let barEl = null, dlgEl = null;
 
   function mountUI() {
+    if (cfg.mode === 'none') { return; }
     if (cfg.mode === 'chip') {
       barEl = document.createElement('div');
       barEl.id = 'zzChip';
@@ -175,6 +176,7 @@
   }
 
   function paintUser() {
+    if (!barEl) return;
     const u = barEl.querySelector('.zz-user');
     if (state.user) {
       u.innerHTML = '<img class="zz-av" src="' + (cfg.theme === 'dark' ? 'assets/avatar-32.png' : 'assets/avatar-32.png') +

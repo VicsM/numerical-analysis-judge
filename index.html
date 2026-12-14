@@ -529,6 +529,23 @@ body.hideans .q.revealed .exp{display:block}
 </style>
 <script>window.MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]]},svg:{fontCache:"global"},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}};</script>
 <script defer src="vendor/mathjax/tex-svg.js"></script>
+<style>
+/* ===== 统一顶栏（账号并入页头，2026-12-14） ===== */
+header.top{ height:44px !important; background:var(--panel,#fff) !important; border-bottom:1px solid var(--line,#e6e3dc) !important; }
+header.top .topin{ max-width:1264px; margin:0 auto; padding:0 20px; height:44px; display:flex; align-items:center; gap:10px; }
+header.top .brand{ font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+header.top .brand .sub{ font-weight:400; color:var(--muted,#6b7280); font-size:12px; margin-left:8px; }
+header.top nav.modes{ margin-left:auto; display:inline-flex; background:var(--card,#fff); border:1px solid var(--line,#e6e3dc); border-radius:10px; padding:2px; gap:2px; }
+header.top nav.modes button{ border:0; background:transparent; padding:5px 11px; border-radius:8px; font-size:13px; cursor:pointer; color:var(--muted,#6b7280); }
+header.top nav.modes button.on{ background:var(--accent,#2f5fe0); color:#fff; }
+#zzAcct2{ margin-left:10px; height:30px; padding:0 12px; border-radius:8px; font-size:13px;
+  border:1px solid var(--line,#e6e3dc); background:var(--card,#fff); color:var(--ink,#1f2328);
+  max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+#zzAcct2:hover{ border-color:#c6d0de; }
+html.zz-embed header.top .brand, html.zz-embed #zzAcct2{ display:none !important; }
+@media (max-width:720px){ header.top .topin{ padding:0 12px; gap:6px } header.top .brand .sub{ display:none } #zzAcct2{ max-width:92px } }
+</style>
+<script>try{if(window.top!==window.self)document.documentElement.classList.add('zz-embed')}catch(e){}</script>
 </head>
 <body>
 
@@ -547,6 +564,7 @@ body.hideans .q.revealed .exp{display:block}
       <button data-mode="read" class="on">阅读</button>
       <button data-mode="test">自测</button>
     </div>
+      <button id="zzAcct2" title="输入账号">登录</button>
     <div class="seg hidden" id="segGloss">
       <button data-mode="glist">浏览</button>
       <button data-mode="gtest">抽卡自测</button>
@@ -1401,9 +1419,32 @@ window.addEventListener("hashchange",()=>{
   else setMode("read");
 });
 </script>
-  <link rel="stylesheet" href="assets/zzyn.css?v=20261217">
+  <link rel="stylesheet" href="assets/zzyn.css?v=20261218">
   <script>document.documentElement.setAttribute("data-zz-theme","light");document.documentElement.setAttribute("data-zz-tokens","on")</script>
-  <script src="assets/zzyn.js?v=20261217" data-zz='{"site": "高等数值分析 · 判断题", "sub": "9 章 · 86 题", "mode": "bar", "theme": "light"}'></script>
+  <script src="assets/zzyn.js?v=20261218" data-zz='{"site": "高等数值分析 · 判断题", "sub": "9 章 · 86 题", "mode": "none", "theme": "light"}'></script>
+
+<script>
+(function(){
+  var b = document.getElementById('zzAcct2');
+  if (!b) return;
+  function sync(){
+    var u = (window.ZZ && ZZ.user && ZZ.user()) || '';
+    b.textContent = u || '登录';
+    b.title = u ? ('已登录：' + u + '（点击退出）') : '输入账号';
+  }
+  b.addEventListener('click', function(){
+    if (!window.ZZ) return;
+    var u = ZZ.user && ZZ.user();
+    if (u) { if (confirm('已登录：' + u + '\n要退出吗？')) ZZ.logout(); }
+    else ZZ.openLogin();
+  });
+  window.addEventListener('zz:ready', sync);
+  document.addEventListener('DOMContentLoaded', sync);
+  if (window.ZZ) { ZZ.onLogin(sync); ZZ.onLogout(sync); }
+  sync();
+})();
+</script>
+
 <script>
 /* 登录 / 恢复会话后回填，并在首屏画一次徽标 */
 window.addEventListener('zz:ready', ()=>{ if(window.ZZ){ ZZ.onLogin(jPull); try{ const r=ZZ.rec&&ZZ.rec(); if(r) jPull(r); }catch(e){} } jPaintBadge(); });
