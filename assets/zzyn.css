@@ -100,14 +100,16 @@ html[data-zz-tokens="on"] body{
 
 /* 浮动小药丸（播放器这种满屏布局用） */
 #zzChip{
-  position:fixed; top:10px; right:12px; z-index:2147483000;
+  position:fixed; top:56px; right:12px; z-index:2147483000;
   display:flex; align-items:center; gap:6px;
+  max-width:min(52vw,240px);
   padding:5px 6px 5px 10px; border-radius:999px;
   background:rgba(14,20,32,.72); border:1px solid rgba(255,255,255,.14);
   color:#e9eef7; backdrop-filter:blur(8px);
   font:500 12px/1 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
 }
 #zzChip b{color:#9cbcff; font-weight:600}
+#zzChip > span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 #zzChip .zz-btn{height:24px; padding:0 10px; font-size:11.5px;
   background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.16); color:#e9eef7}
 #zzChip .zz-btn:hover{border-color:#8fb0ff; color:#fff}
