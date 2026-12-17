@@ -1127,9 +1127,15 @@ function shuffled(arr){
   return a;
 }
 
-function startTest(ord){
+function startTest(ord,fresh){
   order=ord.slice();
   pos=0; answers=new Array(order.length).fill(null);
+  /* fresh=true：重新开始 —— 本轮清空作答，不再把历史记录填回答案表 */
+  if(fresh){
+    startedAt=Date.now(); finished=false;
+    testWrap.classList.remove("hidden"); resultView.classList.add("hidden");
+    render(); return;
+  }
   /* 把云端/本地同步来的记录填进答案表，避免重复作答、进度归零 */
   try {
     order.forEach((idx,i)=>{
@@ -1294,7 +1300,7 @@ document.getElementById("againWrong").addEventListener("click",()=>{
   startTest(ordMode==="rand"?shuffled(wrong):wrong);
 });
 document.getElementById("resetBtn").addEventListener("click",()=>{
-  if(confirm("清空本次作答，重新开始？")) startTest(ordMode==="rand"?shuffled(allOrder()):allOrder());
+  if(confirm("清空本次作答，重新开始？")) startTest(ordMode==="rand"?shuffled(allOrder()):allOrder(), true);
 });
 
 /* ---------- 顺序 / 随机 ---------- */
@@ -1308,7 +1314,7 @@ orderSegBtns.forEach(b=>b.addEventListener("click",()=>{
   orderSegBtns.forEach(x=>x.classList.toggle("on",x.dataset.ord===m));
   resultView.classList.add("hidden");
   testWrap.classList.remove("hidden");
-  startTest(m==="rand"?shuffled(allOrder()):allOrder());
+  startTest(m==="rand"?shuffled(allOrder()):allOrder(), true);
 }));
 
 /* ---------- 跳转章节（下拉菜单，不再弹输入框） ---------- */
